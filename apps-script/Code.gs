@@ -1,0 +1,173 @@
+/**
+ * 🌾 서울 글루텐프리 쌀디저트 지도 — 가게 제보 웹앱 (Google Apps Script)
+ *
+ * 이 코드는 앱 안에서 보낸 가게 제보를 구글 시트에 저장하고,
+ * 저장된 제보 목록을 앱에 돌려주는 역할을 합니다.
+ *
+ * ── 설치 방법 ─────────────────────────────────────────────
+ * 1. 내 구글 스프레드시트(제보함)를 엽니다.
+ * 2. 위 메뉴에서 [확장 프로그램] → [Apps Script] 를 누릅니다.
+ * 3. 기존 코드를 모두 지우고 이 파일 내용을 그대로 붙여넣은 뒤 저장(Ctrl+S)합니다.
+ * 4. 오른쪽 위 [배포] → [새 배포] →
+ *      · 유형 선택: 웹 앱
+ *      · 설명: 쌀디저트 제보 API
+ *      · 다음 사용자로 실행: 나
+ *      · 액세스 권한이 있는 사용자: 모든 사용자
+ *    → [배포] → 구글 계정 권한 허용(처음 한 번만).
+ * 5. 나오는 "웹 앱 URL"(https://script.google.com/macros/s/..../exec)을 복사합니다.
+ * 6. 지도 앱 index.html 안의  const SCRIPT_URL = "";  에 그 주소를 넣고 저장합니다.
+ *    (제가 대신 넣어 드리니, URL만 알려 주세요.)
+ *
+ * ── 시트 사용법 ───────────────────────────────────────────
+ * · 제보가 들어오면 아래 칸에 한 줄씩 쌓입니다.
+ *   timestamp | name | district | address | note | lat | lng | status
+ * · status 칸에  hidden  이라고 적으면 그 제보는 앱에 보이지 않습니다.
+ *   (장난 글·폐업 가게를 지우지 않고 숨길 때 사용)
+ * · 행을 지워도 되지만, 숨김(hidden)이 더 안전합니다.
+ */
+
+/* ===== 설정 ===== */
+var SHEET_ID = ""; // 여기에 내 스프레드시트 ID를 넣거나, 시트에서 [확장 프로그램 > Apps Script]로 열어 그대로 쓰세요.
+var SHEET_NAME = "제보";
+var TIMEZONE = "Asia/Seoul";
+var MAX_ROWS = 500;          // 앱에 내려줄 최대 제보 수
+var DUPLICATE_MINUTES = 10;  // 같은 가게를 10분 안에 두 번 보내면 한 번만 저장
+
+/* ===== 웹앱 진입점 ===== */
+function doGet(e) {
+  var action = (e && e.parameter && e.parameter.action) || "list";
+  if (action !== "list") return json_({ ok: false, error: "unknown action" });
+  return json_({ ok: true, places: readReports_() });
+}
+
+function doPost(e) {
+  try {
+    var body = {};
+    if (e && e.postData && e.postData.contents) {
+      body = JSON.parse(e.postData.contents);
+    } else if (e && e.parameter) {
+      body = e.parameter;
+    }
+
+    var name = clean_(body.name, 80);
+    var district = clean_(body.district, 120);
+    var address = clean_(body.address, 200);
+    var note = clean_(body.note, 200);
+
+    if (!name || !district) {
+      return json_({ ok: false, error: "가게 이름과 동네/주소는 꼭 필요해요." });
+    }
+
+    var lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      var sheet = getSheet_();
+      if (isDuplicate_(sheet, name, district)) {
+        return json_({ ok: true, saved: false, duplicate: true });
+      }
+      var geo = geocode_(district + " " + address);
+      sheet.appendRow([
+        Utilities.formatDate(new Date(), TIMEZONE, "yyyy-MM-dd HH:mm:ss"),
+        name,
+        district,
+        address,
+        note,
+        geo.lat,
+        geo.lng,
+        "shared"
+      ]);
+    } finally {
+      lock.releaseLock();
+    }
+
+    return json_({ ok: true, saved: true });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) });
+  }
+}
+
+/* ===== 시트 읽기 / 쓰기 ===== */
+function getSheet_() {
+  var ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["timestamp", "name", "district", "address", "note", "lat", "lng", "status"]);
+  }
+  return sheet;
+}
+
+function readReports_() {
+  var sheet = getSheet_();
+  var last = sheet.getLastRow();
+  if (last < 2) return [];
+
+  var values = sheet.getRange(2, 1, last - 1, 8).getValues();
+  var out = [];
+  for (var i = 0; i < values.length; i++) {
+    var r = values[i];
+    var status = String(r[7] || "").trim().toLowerCase();
+    if (status === "hidden") continue;
+    var name = clean_(r[1], 80);
+    if (!name) continue;
+    out.push({
+      id: "s" + (i + 2),
+      name: name,
+      district: clean_(r[2], 120),
+      address: clean_(r[3], 200),
+      note: clean_(r[4], 200),
+      lat: number_(r[5]),
+      lng: number_(r[6]),
+      ts: String(r[0] || "")
+    });
+  }
+  // 최근 제보가 위로 오도록
+  out.reverse();
+  return out.slice(0, MAX_ROWS);
+}
+
+function isDuplicate_(sheet, name, district) {
+  var last = sheet.getLastRow();
+  if (last < 2) return false;
+  var start = Math.max(2, last - 40);
+  var values = sheet.getRange(start, 1, last - start + 1, 3).getValues();
+  var limit = new Date().getTime() - DUPLICATE_MINUTES * 60 * 1000;
+  var key = (name + "|" + district).replace(/\s+/g, " ").trim();
+  for (var i = 0; i < values.length; i++) {
+    var key2 = (String(values[i][1]) + "|" + String(values[i][2])).replace(/\s+/g, " ").trim();
+    var when = values[i][0];
+    var t = when instanceof Date ? when.getTime() : new Date(String(when)).getTime();
+    if (key2 === key && t && t > limit) return true;
+  }
+  return false;
+}
+
+/* ===== 도움 함수 ===== */
+function geocode_(query) {
+  try {
+    var res = Maps.newGeocoder().setRegion("kr").geocode(query);
+    if (res && res.results && res.results.length) {
+      var loc = res.results[0].geometry.location;
+      return { lat: loc.lat, lng: loc.lng };
+    }
+  } catch (err) {
+    // 좌표를 못 찾아도 제보 저장은 그대로 진행합니다.
+  }
+  return { lat: "", lng: "" };
+}
+
+function clean_(value, maxLength) {
+  var s = String(value == null ? "" : value).replace(/[\r\n\t]+/g, " ").trim();
+  if (maxLength && s.length > maxLength) s = s.substring(0, maxLength);
+  return s;
+}
+
+function number_(value) {
+  var n = Number(value);
+  return isFinite(n) && value !== "" && value != null ? n : "";
+}
+
+function json_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
