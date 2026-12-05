@@ -1,10 +1,10 @@
-/* 서울 글루텐프리 쌀디저트 지도 — Service Worker
+/* 전국 글루텐프리 쌀디저트 지도 — Service Worker
    - index.html 등 앱 화면: 네트워크 우선(최신 반영) → 실패 시 캐시
    - places.json: 항상 네트워크에서 새로 받아오고, 성공할 때마다 캐시에 저장
      (앱을 열 때마다 최신 가게 목록이 자동 반영됩니다)
    - 그 밖의 정적 파일: 캐시 우선
    - 옵션을 바꿨을 때는 CACHE 이름의 버전을 올려 주세요. */
-const CACHE = "rice-map-v1";
+const CACHE = "rice-map-v2";
 const SHELL = [
   "./",
   "./index.html",

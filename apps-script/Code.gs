@@ -20,7 +20,8 @@
  *
  * ── 시트 사용법 ───────────────────────────────────────────
  * · 제보가 들어오면 아래 칸에 한 줄씩 쌓입니다.
- *   timestamp | name | district | address | note | lat | lng | status
+ *   timestamp | name | district | address | note | lat | lng | status | area
+ *   (area는 나중에 붙인 9번째 칸이라, 예전에 쌓인 줄은 비어 있으면 서울로 봅니다.)
  * · status 칸에  hidden  이라고 적으면 그 제보는 앱에 보이지 않습니다.
  *   (장난 글·폐업 가게를 지우지 않고 숨길 때 사용)
  * · 행을 지워도 되지만, 숨김(hidden)이 더 안전합니다.
@@ -53,6 +54,7 @@ function doPost(e) {
     var district = clean_(body.district, 120);
     var address = clean_(body.address, 200);
     var note = clean_(body.note, 200);
+    var area = clean_(body.area, 20);
 
     if (!name || !district) {
       return json_({ ok: false, error: "가게 이름과 동네/주소는 꼭 필요해요." });
@@ -74,7 +76,8 @@ function doPost(e) {
         note,
         geo.lat,
         geo.lng,
-        "shared"
+        "shared",
+        area
       ]);
     } finally {
       lock.releaseLock();
@@ -91,7 +94,7 @@ function getSheet_() {
   var ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["timestamp", "name", "district", "address", "note", "lat", "lng", "status"]);
+    sheet.appendRow(["timestamp", "name", "district", "address", "note", "lat", "lng", "status", "area"]);
   }
   return sheet;
 }
@@ -101,7 +104,7 @@ function readReports_() {
   var last = sheet.getLastRow();
   if (last < 2) return [];
 
-  var values = sheet.getRange(2, 1, last - 1, 8).getValues();
+  var values = sheet.getRange(2, 1, last - 1, 9).getValues();
   var out = [];
   for (var i = 0; i < values.length; i++) {
     var r = values[i];
@@ -117,6 +120,7 @@ function readReports_() {
       note: clean_(r[4], 200),
       lat: number_(r[5]),
       lng: number_(r[6]),
+      area: clean_(r[8], 20) || "서울",
       ts: String(r[0] || "")
     });
   }
