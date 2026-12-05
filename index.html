@@ -1110,8 +1110,10 @@
 
     function updateMapMode() {
       const national = isNational();
-      document.getElementById("nationalMap").hidden = !national;
-      document.getElementById("seoulMap").hidden = national;
+      const nm = document.getElementById("nationalMap");
+      const sm = document.getElementById("seoulMap");
+      if (national) { sm.setAttribute("hidden", ""); nm.removeAttribute("hidden"); }
+      else { nm.setAttribute("hidden", ""); sm.removeAttribute("hidden"); }
       document.getElementById("mapViewport").classList.toggle("is-national", national);
       document.getElementById("mapTitle").textContent = national ? "🗺️ 전국 쌀디저트 핀" : "🗺️ 서울 쌀디저트 핀";
       const lc = document.getElementById("legendCluster");
