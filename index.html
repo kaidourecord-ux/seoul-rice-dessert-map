@@ -790,12 +790,9 @@
 
               <text x="158" y="133" class="zone-label">은평·서대문</text>
               <text x="100" y="252" class="zone-label">강서·양천</text>
-              <text x="154" y="250" class="zone-label">마포·여의도</text>
               <text x="296" y="138" class="zone-label">성북·노원</text>
               <text x="368" y="103" class="zone-label">강북·도봉</text>
               <text x="387" y="126" class="zone-label">동대문·중랑</text>
-              <text x="271" y="175" class="zone-label">중구·종로</text>
-              <text x="346" y="190" class="zone-label">성동·광진</text>
               <text x="358" y="309" class="zone-label">강남·서초·송파</text>
               <text x="268" y="324" class="zone-label">동작·관악</text>
               <text x="146" y="318" class="zone-label">구로·금천</text>
@@ -1345,14 +1342,13 @@
       /* 서울 지도: 이름표를 최대한 겹치지 않게 배치 (권역 이름표 자리는 비워 둡니다) */
       const placed = [];
       [
-        ["은평·서대문", 158, 133], ["강서·양천", 100, 252], ["마포·여의도", 154, 250],
+        ["은평·서대문", 158, 133], ["강서·양천", 100, 252],
         ["성북·노원", 296, 138], ["강북·도봉", 368, 103], ["동대문·중랑", 387, 126],
-        ["중구·종로", 271, 175], ["성동·광진", 346, 190], ["강남·서초·송파", 358, 309],
+        ["강남·서초·송파", 358, 309],
         ["동작·관악", 268, 324], ["구로·금천", 146, 318]
       ].forEach(([t, zx, zy]) => {
         placed.push({ x1: zx - 3, x2: zx + t.length * 11.5 + 3, y1: zy - 12, y2: zy + 3 });
       });
-      items.forEach(o => placed.push({ x1: o.x - 6, x2: o.x + 6, y1: o.y - 6, y2: o.y + 6 }));
       const overlaps = r => placed.some(p => !(r.x2 < p.x1 || r.x1 > p.x2 || r.y2 < p.y1 || r.y1 > p.y2));
       const ordered = items.slice().sort((a, b) => (a.s.id === selectedId ? -1 : b.s.id === selectedId ? 1 : 0));
 
