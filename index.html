@@ -703,7 +703,7 @@
     <header>
       <div class="title-area">
         <h1>🌾 전국 글루텐프리 쌀디저트 지도</h1>
-        <p>밀가루 없이 쌀로 만든 전국 디저트 스팟 <b id="totalCount">46</b>곳</p>
+        <p>밀가루 없이 쌀로 만든 전국 디저트 스팟 <b id="totalCount">57</b>곳</p>
       </div>
       <button class="btn-report" id="reportBtn" type="button">➕ 가게 제보하기</button>
     </header>
@@ -719,7 +719,7 @@
     </div>
 
     <div class="stats">
-      <div class="stat-pill">📍 전체 <b id="totalCount2">46</b></div>
+      <div class="stat-pill">📍 전체 <b id="totalCount2">57</b></div>
       <div class="stat-pill">✅ 가봤어요 <b id="visitedCount">0</b></div>
       <div class="stat-pill wish">🧡 가고 싶어요 <b id="wishCount">0</b></div>
     </div>
@@ -783,20 +783,22 @@
             <svg id="seoulMap" class="map-svg" viewBox="0 0 600 450" xmlns="http://www.w3.org/2000/svg" aria-label="서울 쌀디저트 가게 지도" hidden>
               <path d="M95,215 L120,145 L190,105 L275,65 L370,55 L455,95 L515,155 L535,235 L505,325 L435,375 L340,385 L235,365 L155,340 L100,280 Z"
                     fill="var(--seoul-land)" stroke="var(--line)" stroke-width="2" />
-              <path d="M75,210 Q165,220 230,245 T375,230 T550,185"
-                    fill="none" stroke="var(--river)" stroke-width="24" stroke-linecap="round" />
-              <path d="M75,210 Q165,220 230,245 T375,230 T550,185"
+              <path d="M56,246 C150,236 200,242 300,242 C380,242 470,240 556,236"
+                    fill="none" stroke="var(--river)" stroke-width="16" stroke-linecap="round" />
+              <path d="M56,246 C150,236 200,242 300,242 C380,242 470,240 556,236"
                     fill="none" stroke="var(--river-stroke)" stroke-width="1.5" stroke-dasharray="4 4" />
 
-              <text x="135" y="160" class="zone-label">마포·연남·망원</text>
-              <text x="260" y="138" class="zone-label">종로·인사</text>
-              <text x="325" y="110" class="zone-label">성북</text>
-              <text x="370" y="72" class="zone-label">노원·마들</text>
-              <text x="415" y="185" class="zone-label">성동·광진·강동</text>
-              <text x="195" y="255" class="zone-label">여의도</text>
-              <text x="345" y="295" class="zone-label">강남·서초</text>
-              <text x="465" y="290" class="zone-label">송파</text>
-              <text x="180" y="340" class="zone-label">관악·신대방</text>
+              <text x="158" y="133" class="zone-label">은평·서대문</text>
+              <text x="100" y="252" class="zone-label">강서·양천</text>
+              <text x="154" y="250" class="zone-label">마포·여의도</text>
+              <text x="296" y="138" class="zone-label">성북·노원</text>
+              <text x="368" y="103" class="zone-label">강북·도봉</text>
+              <text x="387" y="126" class="zone-label">동대문·중랑</text>
+              <text x="271" y="175" class="zone-label">중구·종로</text>
+              <text x="346" y="190" class="zone-label">성동·광진</text>
+              <text x="358" y="309" class="zone-label">강남·서초·송파</text>
+              <text x="268" y="324" class="zone-label">동작·관악</text>
+              <text x="146" y="318" class="zone-label">구로·금천</text>
 
               <g id="pinsLayer"></g>
             </svg>
@@ -816,7 +818,7 @@
         <div class="card list-box">
           <div class="list-head">
             <span>매장 목록</span>
-            <span id="filteredLabel">46곳 표시 중</span>
+            <span id="filteredLabel">57곳 표시 중</span>
           </div>
           <div class="shop-list" id="shopList"></div>
           <button class="list-cta" type="button" id="reportBtn2">➕ 새로 발견한 가게, 함께 제보하기</button>
@@ -958,10 +960,10 @@
 
     /* ---------- 좌표 → SVG ---------- */
     function project(lat, lng) {
-      const minLat = 37.455, maxLat = 37.685;
-      const minLng = 126.875, maxLng = 127.155;
-      const x = 60 + ((lng - minLng) / (maxLng - minLng)) * 480;
-      const y = 400 - ((lat - minLat) / (maxLat - minLat)) * 340;
+      const minLat = 37.430, maxLat = 37.685;
+      const minLng = 126.795, maxLng = 127.200;
+      const x = 98 + ((lng - minLng) / (maxLng - minLng)) * 434;
+      const y = 372 - ((lat - minLat) / (maxLat - minLat)) * 310;
       return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
     }
     function projectNational(lat, lng) {
@@ -1202,6 +1204,22 @@
         const pt = national ? projectNational(s.lat, s.lng) : project(s.lat, s.lng);
         items.push({ s, x: pt.x, y: pt.y });
       });
+
+      /* 서울 지도: 같은 자리에 겹치는 핀은 조금씩 밀어 둘 다 누를 수 있게 합니다 */
+      if (!national) {
+        const spread = [];
+        items.forEach(o => {
+          for (let pass = 0; pass < 14; pass++) {
+            const hit = spread.find(p => Math.hypot(p.x - o.x, p.y - o.y) < 11);
+            if (!hit) break;
+            const dx = o.x - hit.x, dy = o.y - hit.y;
+            const ang = (dx || dy) ? Math.atan2(dy, dx) : pass * 1.15;
+            o.x += Math.cos(ang) * 2.4;
+            o.y += Math.sin(ang) * 2.4;
+          }
+          spread.push(o);
+        });
+      }
 
       if (national) {
         /* 전국 지도: 가까운 핀은 묶어서 숫자로 보여 줍니다 */
