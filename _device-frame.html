@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>기기 크기 확인용 프레임</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #6b6b6b; font-family: sans-serif; }
+    .row { display: flex; gap: 16px; padding: 16px; align-items: flex-start; }
+    iframe { border: 0; background: #fff; border-radius: 18px; overflow: hidden; flex: none; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
+    #phone { width: 390px; height: 844px; }
+    #desk { width: 900px; height: 700px; }
+    .cap { color: #eee; font-size: 12px; margin: 0 0 4px; }
+  </style>
+</head>
+<body>
+  <div class="row">
+    <div><p class="cap">모바일 390×844</p><iframe id="phone" src="./"></iframe></div>
+    <div><p class="cap">데스크톱 900×700</p><iframe id="desk" src="./"></iframe></div>
+  </div>
+  <script>
+    // 다크 모드 확인용: ?dark=1 이면 앱 iframe의 색상 설정을 다크로 바꿔 다시 그립니다.
+    if (/(^|[?&])dark=1/.test(location.search)) {
+      const mark = () => {
+        document.querySelectorAll('iframe').forEach(f => {
+          try {
+            const w = f.contentWindow;
+            w.matchMedia = q => ({ matches: /prefers-color-scheme:\s*dark/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+            if (w.applyTiles) w.applyTiles();
+            if (w.applyNaverTheme) w.applyNaverTheme();
+          } catch (e) {}
+        });
+      };
+      document.querySelectorAll('iframe').forEach(f => f.addEventListener('load', () => setTimeout(mark, 1200)));
+    }
+  </script>
+</body>
+</html>

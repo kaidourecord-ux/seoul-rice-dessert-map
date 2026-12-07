@@ -276,8 +276,8 @@
       font-family: inherit;
     }
     .map-engine-hidden { display: none !important; }
-    /* 네이버 지도 다크 모드: 타일 레이어만 어둡게 (마커는 그대로) */
-    #naverMap.naver-map-dark > div:first-child {
+    /* 네이버 지도 다크 모드: 타일 이미지만 어둡게 (핀·라벨은 그대로) */
+    #naverMap.naver-map-dark img[src*="nrbe.pstatic.net"] {
       filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) saturate(0.32) grayscale(0.15);
     }
 
