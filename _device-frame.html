@@ -18,20 +18,36 @@
     <div><p class="cap">데스크톱 900×700</p><iframe id="desk" src="./"></iframe></div>
   </div>
   <script>
-    // 다크 모드 확인용: ?dark=1 이면 앱 iframe의 색상 설정을 다크로 바꿔 다시 그립니다.
-    if (/(^|[?&])dark=1/.test(location.search)) {
-      const mark = () => {
-        document.querySelectorAll('iframe').forEach(f => {
-          try {
-            const w = f.contentWindow;
-            w.matchMedia = q => ({ matches: /prefers-color-scheme:\s*dark/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
-            if (w.applyTiles) w.applyTiles();
-            if (w.applyNaverTheme) w.applyNaverTheme();
-          } catch (e) {}
-        });
-      };
-      document.querySelectorAll('iframe').forEach(f => f.addEventListener('load', () => setTimeout(mark, 1200)));
+    // 확인용 옵션: ?mode=naver|google|osm&area=서울&scroll=map&dark=1
+    const q = new URLSearchParams(location.search);
+    const mode = q.get('mode');
+    const area = q.get('area');
+    const scroll = q.get('scroll');
+    const dark = q.get('dark') === '1';
+
+    function prep(w) {
+      if (dark) {
+        w.matchMedia = x => ({ matches: /prefers-color-scheme:\s*dark/.test(x), media: x, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+        if (w.applyTiles) w.applyTiles();
+        if (w.applyNaverTheme) w.applyNaverTheme();
+      }
+      if (area) {
+        const b = Array.from(w.document.querySelectorAll('#areaFilters .chip')).find(x => x.textContent.trim().indexOf(area) === 0);
+        if (b) b.click();
+      }
+      if (mode) {
+        const b = w.document.querySelector('#mapModeSwitch .mode-btn[data-mode="' + mode + '"]');
+        if (b) b.click();
+      }
+      if (scroll === 'map') {
+        const vp = w.document.getElementById('mapViewport');
+        if (vp) w.scrollTo(0, vp.getBoundingClientRect().top + w.scrollY - 52);
+      }
     }
+
+    document.querySelectorAll('iframe').forEach(f => {
+      f.addEventListener('load', () => setTimeout(() => { try { prep(f.contentWindow); } catch (e) {} }, 1600));
+    });
   </script>
 </body>
 </html>
