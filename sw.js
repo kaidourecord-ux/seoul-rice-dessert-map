@@ -4,7 +4,7 @@
      (앱을 열 때마다 최신 가게 목록이 자동 반영됩니다)
    - 그 밖의 정적 파일: 캐시 우선
    - 옵션을 바꿨을 때는 CACHE 이름의 버전을 올려 주세요. */
-const CACHE = "rice-map-v6";
+const CACHE = "rice-map-v7";
 const SHELL = [
   "./",
   "./index.html",
@@ -16,7 +16,8 @@ const SHELL = [
   "./vendor/leaflet/leaflet.css",
   "./vendor/leaflet/leaflet.js",
   "./vendor/leaflet/markercluster/leaflet.markercluster.js",
-  "./vendor/leaflet/markercluster/MarkerCluster.css"
+  "./vendor/leaflet/markercluster/MarkerCluster.css",
+  "./vendor/naver/MarkerClustering.js"
 ];
 
 self.addEventListener("install", event => {
