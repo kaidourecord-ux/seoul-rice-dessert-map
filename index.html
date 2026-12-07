@@ -1047,7 +1047,6 @@
 
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/leaflet/markercluster/leaflet.markercluster.js"></script>
-  <script src="./vendor/naver/MarkerClustering.js"></script>
   <script>
     /* 네이버 지도 SDK 인증 실패(도메인 미등록·한도 초과) 핸들러는 SDK보다 먼저 있어야 합니다. */
     window.navermap_authFailure = function () {
@@ -1565,7 +1564,8 @@
       if (!s || !s.lat || !s.lng) return;
       if (mapMode === "naver" && naverMap) {
         const ll = new naver.maps.LatLng(s.lat, s.lng);
-        const z = Math.max(naverZoomFor(15), Math.round(naverMap.getZoom()));
+        const cur = naverMap.getZoom();
+        const z = Math.max(naverZoomFor(15), cur == null ? 15 : Math.round(cur));
         if (fly) naverMap.morph(ll, z, { duration: 600, easing: "easeOutCubic" });
         else { naverMap.setCenter(ll); naverMap.setZoom(z); }
         setTimeout(() => openMarkerPopup(id), fly ? 700 : 60);
@@ -1590,11 +1590,11 @@
           return;
         }
         const b = naverBoundsOf(pts);
-        try {
-          if (animate === false) naverMap.fitBounds(b);
-          else naverMap.morph(b, { duration: 700, easing: "easeOutCubic" });
-        } catch (e) {
-          naverMap.fitBounds(b);
+        try { naverMap.stop(); } catch (e) {}
+        if (animate === false) {
+          naverMap.fitBounds(b, { top: 24, right: 24, bottom: 24, left: 24, maxZoom: 16 });
+        } else {
+          naverMap.panToBounds(b, { duration: 700, easing: "easeOutCubic" }, { top: 24, right: 24, bottom: 24, left: 24 });
         }
         return;
       }
@@ -1625,7 +1625,7 @@
        ========================================================= */
     let naverMap = null;
     let naverMarkers = [];
-    let naverCluster = null;
+    let naverRenderZoom = null;
     let naverInfo = null;
     let naverAuthBlocked = false;
     let naverZoomOffset = null;
@@ -1640,7 +1640,7 @@
         try { naverMap.destroy(); } catch (e) {}
         naverMap = null;
         naverMarkers = [];
-        naverCluster = null;
+        naverRenderZoom = null;
         naverInfo = null;
       }
       showModeNotice("네이버 지도 인증이 필요해 ‘구글’ 지도로 보여 드려요.");
@@ -1743,7 +1743,7 @@
         naverMap = null;
         return false;
       }
-      naver.maps.Event.addListener(naverMap, "idle", captureNaverView);
+      naver.maps.Event.addListener(naverMap, "idle", onNaverIdle);
       syncNaverZoomOffset();
       applyNaverTheme();
       return true;
@@ -1863,7 +1863,8 @@
 
     function zoomActive(delta) {
       if (mapMode === "naver" && naverMap) {
-        const z = Math.round(naverMap.getZoom()) + delta;
+        const cur = naverMap.getZoom();
+        const z = (cur == null ? 7 : Math.round(cur)) + delta;
         naverMap.setZoom(Math.max(6, Math.min(19, z)));
         return;
       }
@@ -1902,20 +1903,16 @@
       };
     }
 
-    function clusterIconSet() {
-      const mk = px => ({
-        content: '<div class="cluster-badge" style="width:' + px + 'px;height:' + px + 'px;font-size:' + Math.round(px / 3) + 'px">0</div>',
+    function clusterIcon(n) {
+      const px = n < 10 ? 36 : (n < 100 ? 42 : 50);
+      return {
+        content: '<div class="cluster-badge" style="width:' + px + 'px;height:' + px + 'px;font-size:' + (n < 100 ? 14 : 12) + 'px">' + n + '</div>',
         size: new naver.maps.Size(px, px),
         anchor: new naver.maps.Point(px / 2, px / 2)
-      });
-      return [mk(36), mk(42), mk(48), mk(54), mk(60)];
+      };
     }
 
     function clearNaverPins() {
-      if (naverCluster) {
-        try { naverCluster.setMap(null); } catch (e) {}
-        naverCluster = null;
-      }
       naverMarkers.forEach(m => { try { m.setMap(null); } catch (e) {} });
       naverMarkers = [];
       if (naverInfo) {
@@ -1924,52 +1921,90 @@
       }
     }
 
+    /* 확대 전에는 가까운 가게끼리 숫자 핀으로 묶어 보여 줌 (Leaflet 모드와 같은 느낌) */
+    function groupNaverPlaces(list, zoom) {
+      const singles = list.map(s => ({ place: s }));
+      if (zoom == null || zoom >= naverZoomFor(15) || list.length < 2) return singles;
+      let proj = null;
+      try { proj = naverMap.getProjection(); } catch (e) { return singles; }
+      if (!proj || !proj.fromCoordToOffset) return singles;
+      const cell = 66;
+      const groups = {};
+      list.forEach(s => {
+        let pt = null;
+        try { pt = proj.fromCoordToOffset(new naver.maps.LatLng(s.lat, s.lng)); } catch (e) {}
+        if (!pt) return;
+        const key = Math.round(pt.x / cell) + ":" + Math.round(pt.y / cell);
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(s);
+      });
+      const out = [];
+      Object.keys(groups).forEach(k => {
+        const items = groups[k];
+        if (items.length === 1) {
+          out.push({ place: items[0] });
+          return;
+        }
+        const lat = items.reduce((a, s) => a + s.lat, 0) / items.length;
+        const lng = items.reduce((a, s) => a + s.lng, 0) / items.length;
+        out.push({ cluster: items, lat: lat, lng: lng });
+      });
+      return out;
+    }
+
     function renderNaverPins(filtered) {
       if (!naverMap || mapMode !== "naver") return;
       clearNaverPins();
+      const zoom = naverMap.getZoom();
+      naverRenderZoom = zoom;
+      const list = (filtered || []).filter(s => s.lat && s.lng);
+      if (!list.length) return;
+      const items = groupNaverPlaces(list, zoom);
       const markers = [];
-      filtered.forEach(s => {
-        if (!s.lat || !s.lng) return;
-        let mk;
-        try {
-          mk = new naver.maps.Marker({
-            position: new naver.maps.LatLng(s.lat, s.lng),
-            icon: naverPinIcon(s, s.id === selectedId),
-            title: s.name,
-            clickable: true,
-            zIndex: s.id === selectedId ? 300 : 100
+      items.forEach(it => {
+        let mk = null;
+        if (it.cluster) {
+          const n = it.cluster.length;
+          const lat = it.lat;
+          const lng = it.lng;
+          try {
+            mk = new naver.maps.Marker({
+              position: new naver.maps.LatLng(lat, lng),
+              icon: clusterIcon(n),
+              zIndex: 120
+            });
+          } catch (e) { mk = null; }
+          if (!mk) return;
+          naver.maps.Event.addListener(mk, "click", () => {
+            const cur = naverMap.getZoom();
+            const next = Math.min(19, (cur == null ? 7 : Math.round(cur)) + 2);
+            naverMap.morph(new naver.maps.LatLng(lat, lng), next, { duration: 400, easing: "easeOutCubic" });
           });
-        } catch (e) { return; }
-        mk.__placeId = s.id;
-        naver.maps.Event.addListener(mk, "click", () => selectPlace(s.id, { fromMap: true }));
+        } else {
+          const s = it.place;
+          try {
+            mk = new naver.maps.Marker({
+              position: new naver.maps.LatLng(s.lat, s.lng),
+              icon: naverPinIcon(s, s.id === selectedId),
+              title: s.name,
+              clickable: true,
+              zIndex: s.id === selectedId ? 300 : 100
+            });
+          } catch (e) { mk = null; }
+          if (!mk) return;
+          naver.maps.Event.addListener(mk, "click", () => selectPlace(s.id, { fromMap: true }));
+        }
         markers.push(mk);
       });
-      naverMarkers = markers;
-      if (window.MarkerClustering && markers.length > 1) {
-        try {
-          naverCluster = new MarkerClustering({
-            minClusterSize: 2,
-            maxZoom: naverZoomFor(15),
-            map: naverMap,
-            markers: markers,
-            disableClickZoom: false,
-            gridSize: 100,
-            icons: clusterIconSet(),
-            indexGenerator: [10, 100, 200, 500, 1000],
-            stylingFunction: (clusterMarker, count) => {
-              if (!clusterMarker || !clusterMarker.getElement) return;
-              const el = clusterMarker.getElement();
-              const badge = el && el.querySelector(".cluster-badge");
-              if (badge) badge.textContent = count;
-            }
-          });
-          return;
-        } catch (e) {
-          console.warn("네이버 지도 클러스터를 만들지 못했어요.", e);
-          naverCluster = null;
-        }
-      }
       markers.forEach(m => m.setMap(naverMap));
+      naverMarkers = markers;
+    }
+
+    function onNaverIdle() {
+      captureNaverView();
+      if (mapMode !== "naver" || !naverMap) return;
+      const z = naverMap.getZoom();
+      if (z !== naverRenderZoom) renderNaverPins(getFiltered());
     }
 
     function openNaverPopup(id) {

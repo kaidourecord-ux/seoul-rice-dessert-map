@@ -16,8 +16,7 @@ const SHELL = [
   "./vendor/leaflet/leaflet.css",
   "./vendor/leaflet/leaflet.js",
   "./vendor/leaflet/markercluster/leaflet.markercluster.js",
-  "./vendor/leaflet/markercluster/MarkerCluster.css",
-  "./vendor/naver/MarkerClustering.js"
+  "./vendor/leaflet/markercluster/MarkerCluster.css"
 ];
 
 self.addEventListener("install", event => {
