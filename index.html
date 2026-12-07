@@ -1117,11 +1117,13 @@
     /* ---------- 지도 앱 링크 ---------- */
     function naverLink(p) {
       if (p.naver) return p.naver;
-      return "https://map.naver.com/p/search/" + encodeURIComponent(p.name + " " + (p.address || p.district || ""));
+      // 네이버 지도 앱 검색창에는 상호명만 넣습니다(주소를 붙이면 검색이 실패함).
+      return "https://map.naver.com/p/search/" + encodeURIComponent(p.name);
     }
     function kakaoLink(p) {
       if (p.kakao) return p.kakao;
-      return "https://map.kakao.com/link/search/" + encodeURIComponent(p.name + " " + (p.address || p.district || ""));
+      // 카카오맵도 같은 이유로 상호명만 넘깁니다.
+      return "https://map.kakao.com/link/search/" + encodeURIComponent(p.name);
     }
     function googleLink(p) {
       if (p.google) return p.google;
