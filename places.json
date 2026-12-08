@@ -1,6 +1,6 @@
 {
   "title": "전국 글루텐프리 쌀디저트 지도",
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "notice": "사용자 제보로 함께 채우는 지도예요. 방문 전 실제 영업 여부와 100% 글루텐프리 여부는 꼭 직접 확인해 주세요!",
   "places": [
     {
@@ -330,7 +330,7 @@
     },
     {
       "id": "riverd",
-      "name": "리버디 (RIVER D)",
+      "name": "리버디",
       "district": "은평구 응암",
       "region": "은평·서대문",
       "area": "서울",
@@ -383,7 +383,7 @@
     },
     {
       "id": "mimioven",
-      "name": "미미 오븐",
+      "name": "미미오븐",
       "district": "동작구 노량진",
       "region": "동작·관악",
       "area": "서울",
@@ -400,7 +400,7 @@
     },
     {
       "id": "darlinghurst",
-      "name": "카페 달링허스트",
+      "name": "달링허스트",
       "district": "동작구 사당",
       "region": "동작·관악",
       "area": "서울",
@@ -557,7 +557,7 @@
     },
     {
       "id": "gladbakeshop",
-      "name": "글래드베이크샵",
+      "name": "글래드 디저트카페",
       "district": "고양 일산 밤리단길",
       "region": "",
       "area": "경기·인천",
@@ -585,8 +585,8 @@
       "hours": "10:00 - 19:00 (화 휴무 · 픽업 시간은 예약 시 확인)",
       "gfNote": "국산 100% 쌀가루로 만드는 주문제작 쌀케이크·쌀디저트 전문",
       "menu": "주문제작 글루텐프리 쌀케이크, 쌀 디저트",
-      "naver": "",
-      "kakao": "",
+      "naver": "https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%20%EA%B3%A0%EC%96%91%EC%8B%9C%20%EB%8D%95%EC%96%91%EA%B5%AC%20%ED%96%A5%EA%B8%B0%EB%A1%9C%2056",
+      "kakao": "https://map.kakao.com/?q=%EA%B2%BD%EA%B8%B0%20%EA%B3%A0%EC%96%91%EC%8B%9C%20%EB%8D%95%EC%96%91%EA%B5%AC%20%ED%96%A5%EA%B8%B0%EB%A1%9C%2056",
       "google": "https://maps.google.com/?cid=2123803837098113296"
     },
     {
@@ -801,15 +801,15 @@
       "region": "",
       "area": "부산·경남",
       "type": "쌀빵",
-      "lat": 35.26127,
-      "lng": 128.63907,
-      "address": "경남 창원시 의창구 하남천서길21번길 8-2 상가 1층",
-      "hours": "화~토 11:00 - 19:00 (일·월 휴무 · 빵 소진 시 마감)",
+      "lat": 35.2585677,
+      "lng": 128.6373799,
+      "address": "경남 창원시 의창구 도계로60번길 5-6 1층 101호 (도계시장 입구)",
+      "hours": "화~토 11:30 - 19:00 (일·월 휴무 · 빵 소진 시 마감)",
       "gfNote": "밀가루 대신 쌀가루로 굽는 비건·쌀빵 베이커리",
       "menu": "쌀모닝빵, 쌀바게트, 두부 브라우니, 비건 생크림 케이크",
-      "naver": "",
-      "kakao": "",
-      "google": "https://maps.google.com/?cid=2647521693419858631"
+      "naver": "https://map.naver.com/p/entry/place/1230490134",
+      "kakao": "http://place.map.kakao.com/1725292155",
+      "google": ""
     },
     {
       "id": "flogeny",
@@ -852,26 +852,6 @@
       "note": "카카오·Google OPERATIONAL. 당근 후기 100·단골 1216, 2026-10 메뉴·가격 정보 갱신. 비건 베이커리이며 글루텐프리 인증은 아님."
     },
     {
-      "id": "yelba",
-      "name": "쌀디저트카페 옐바",
-      "district": "부산 사상 괘법",
-      "region": "",
-      "area": "부산·경남",
-      "type": "케이크",
-      "lat": 35.1634553,
-      "lng": 128.9846024,
-      "address": "부산 사상구 사상로202번길 5 1층",
-      "hours": "월~토 12:00 - 22:00 (일 휴무 · 방문 전 확인)",
-      "gfNote": "쌀디저트 카페 — 100% 쌀·글루텐프리 여부는 확인되지 않음 (방문 전 확인 필요)",
-      "gfLevel": "check",
-      "menu": "쌀 디저트·케이크, 바나나빵, 생블루베리 라떼",
-      "naver": "",
-      "kakao": "",
-      "google": "https://maps.google.com/?cid=6137989137342067716",
-      "evidence_url": "https://map.naver.com/p/entry/place/1423252684",
-      "note": "Google OPERATIONAL(영업시간 표기). 카카오 지도에는 매장 등록이 확인되지 않아 kakao 링크 비움. 예전 블로그에 \"영업 종료\" 표기가 있어 방문 전 전화 확인 권장."
-    },
-    {
       "id": "gampcoffee",
       "name": "감프커피 본점",
       "district": "대구 북구 북구청역",
@@ -890,7 +870,7 @@
     },
     {
       "id": "belcake",
-      "name": "벨케이크",
+      "name": "벨케익",
       "district": "대구 수성 범어",
       "region": "",
       "area": "대구·경북",
@@ -904,23 +884,6 @@
       "naver": "",
       "kakao": "http://place.map.kakao.com/1028081954",
       "google": "https://maps.google.com/?cid=5507903072381656284"
-    },
-    {
-      "id": "ppiyak",
-      "name": "삐약이제과점",
-      "district": "대구 달서",
-      "region": "",
-      "area": "대구·경북",
-      "type": "구움과자",
-      "lat": 35.81567,
-      "lng": 128.52578,
-      "address": "대구 달서구 진천로16길 26 근린생활시설 118호",
-      "hours": "화~금 10:00 - 16:30 (토·일·월 휴무)",
-      "gfNote": "글루텐프리 디저트만 만드는 제과점 (인스타 라인업 확인)",
-      "menu": "쌀 구움과자, 글루텐프리 케이크",
-      "naver": "",
-      "kakao": "",
-      "google": "https://maps.google.com/?cid=16558976568645100201"
     },
     {
       "id": "dalgaun",
