@@ -822,7 +822,7 @@
       display: grid;
       place-items: center;
       padding: 16px;
-      z-index: 100;
+      z-index: 1000;   /* 지도 위 조작 버튼(900·920)보다 위에 오도록 — 모달이 가려지지 않게 */
     }
     .modal-backdrop[hidden] { display: none; }
 
