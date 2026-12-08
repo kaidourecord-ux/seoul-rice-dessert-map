@@ -27,6 +27,11 @@
       --accent-soft: #e7efe2;
       --warm: #b96e3c;
       --warm-soft: #faece2;
+      --warn-solid: #c05a12;
+      --warn-on-solid: #fff;
+      --warn-soft: #fdeedd;
+      --warn-line: #e2a268;
+      --warn-ink: #7a3a08;
       --river: #cfe4ee;
       --river-stroke: #a6cadb;
       --seoul-land: #f3ecdf;
@@ -47,6 +52,11 @@
         --accent-soft: #263320;
         --warm: #e0915c;
         --warm-soft: #3a271c;
+        --warn-solid: #e8964a;
+        --warn-on-solid: #241203;
+        --warn-soft: #3d2814;
+        --warn-line: #8c5a2a;
+        --warn-ink: #ffd9b5;
         --river: #233b47;
         --river-stroke: #345666;
         --seoul-land: #2d2720;
@@ -522,6 +532,36 @@
     .badge.gf { background: var(--accent-soft); color: var(--accent); }
     .badge.user { background: var(--warm-soft); color: var(--warm); }
     .badge.area { background: var(--warm-soft); color: var(--warm); }
+    /* 일부 메뉴만 GF·교차오염 주의 — 초록 뱃지 대신 눈에 띄는 경고 뱃지 */
+    .badge.warn {
+      background: var(--warn-solid);
+      color: var(--warn-on-solid);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 9px;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+    }
+    /* 전 메뉴 GF 여부가 아직 확인되지 않은 매장 — 조금 낮은 단계의 경고 */
+    .badge.warn.check {
+      background: var(--warn-soft);
+      color: var(--warn-ink);
+      border: 1px solid var(--warn-line);
+    }
+    .warn-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      background: var(--warn-solid);
+      color: var(--warn-on-solid);
+      font-size: 10px;
+      line-height: 1;
+      vertical-align: 1px;
+      margin-left: 4px;
+      flex: none;
+    }
 
     .detail-title {
       margin: 0;
@@ -536,6 +576,25 @@
       font-size: 13.5px;
       color: var(--muted);
     }
+
+    /* 상세 화면 경고 박스 — 흐린 회색 글씨 대신 ⚠️ 아이콘 강조 */
+    .gf-warn {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      margin: 10px 0 0;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--warn-line);
+      border-left: 5px solid var(--warn-solid);
+      background: var(--warn-soft);
+      color: var(--warn-ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.55;
+      letter-spacing: -0.01em;
+    }
+    .gf-warn .ico { flex: none; font-size: 15px; line-height: 1.35; }
 
     .info-list {
       display: grid;
@@ -943,6 +1002,7 @@
           <span><i class="dot" style="background:#e0915c"></i>가고 싶어요</span>
           <span><i class="dot" style="background:#556b48"></i>가봤어요</span>
           <span id="legendCluster">숫자 핀은 가게가 모인 곳 (눌러서 펼치기)</span>
+          <span><i class="warn-mark">⚠️</i>일부 메뉴만 GF · 확인이 필요한 가게</span>
           <span>핀을 눌러 상세 정보를 확인하세요</span>
         </div>
       </section>
@@ -1500,7 +1560,7 @@
         : (st === "wish" ? "🧡 가고 싶어요"
         : (s.source === "user" ? "🙋 사용자 제보" : esc(s.type || "")));
       const sub = [areaOf(s) !== "서울" ? areaOf(s) : "", s.district, tag].filter(Boolean).join(" · ");
-      return "<div><b>" + esc(s.name) + "</b><span>" + esc(sub) + "</span></div>";
+      return "<div><b>" + esc(s.name) + warnMark(s) + "</b><span>" + esc(sub) + "</span></div>";
     }
 
     function renderPins(filtered) {
@@ -2033,6 +2093,36 @@
       return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
 
+    /* ---------- 글루텐프리 표시 등급 ----------
+       full    : 100% 글루텐프리로 확인된 가게 → 초록 🌾 글루텐프리 뱃지
+       partial : 일부 메뉴만 GF·일반 메뉴 혼재·교차오염 주의 → 주황 ⚠️ 뱃지
+       check   : 쌀가루 사용은 확인됐지만 전 메뉴 GF 여부가 미확인 → 주황 ⚠️ 뱃지
+       gfLevel 값이 없는 새 가게는 문구에서 주의 표현을 찾아 자동으로 판단합니다. */
+    const GF_WARN_TEXT = {
+      partial: { badge: "일부 GF · 교차오염 주의" },
+      check: { badge: "GF 확인 필요" }
+    };
+    const GF_PARTIAL_RE = /일부 메뉴|일부 품목|혼재|교차오염|GF 아님|글루텐 함유|밀가루 메뉴|밀가루일 수|비GF/;
+    const GF_CHECK_RE = /확인 필요|확인 권장|확인되지 않|매장 확인|대부분 메뉴/;
+    function gfState(p) {
+      if (!p || p.source === "user") return { level: "user", badge: "사용자 제보" };
+      let level = p.gfLevel;
+      if (level !== "partial" && level !== "check") {
+        const note = p.gfNote || "";
+        level = GF_PARTIAL_RE.test(note) ? "partial" : (GF_CHECK_RE.test(note) ? "check" : "full");
+      }
+      return { level, badge: (GF_WARN_TEXT[level] || {}).badge || "" };
+    }
+    function isGfWarn(p) {
+      const lv = gfState(p).level;
+      return lv === "partial" || lv === "check";
+    }
+    function warnMark(p) {
+      return isGfWarn(p)
+        ? `<span class="warn-mark" title="${esc(gfState(p).badge)}" aria-label="${esc(gfState(p).badge)}">⚠️</span>`
+        : "";
+    }
+
     function renderDetail() {
       const box = document.getElementById("detailBox");
       if (!allPlaces().length) {
@@ -2049,18 +2139,26 @@
       if (s.address) rows.push(`<div class="info-item"><span class="info-label">주소</span><span>${esc(s.address)}</span></div>`);
 
       const areaBadge = areaOf(s) !== "서울" ? `<span class="badge area">${esc(areaOf(s))}</span>` : "";
+      const gfs = gfState(s);
+      const gfBadge = gfs.level === "user"
+        ? '<span class="badge user">🙋 사용자 제보</span>'
+        : (gfs.level === "full"
+          ? '<span class="badge gf">🌾 글루텐프리</span>'
+          : `<span class="badge warn${gfs.level === "check" ? " check" : ""}">⚠️ ${esc(gfs.badge)}</span>`);
+      const gfNoteHtml = !s.gfNote ? ""
+        : (isGfWarn(s)
+          ? `<div class="gf-warn" role="note"><span class="ico" aria-hidden="true">⚠️</span><span>${esc(s.gfNote)}</span></div>`
+          : `<p class="detail-sub">${esc(s.gfNote)}</p>`);
 
       box.innerHTML = `
         <div class="badge-row">
-          ${s.source === "user"
-            ? '<span class="badge user">🙋 사용자 제보</span>'
-            : '<span class="badge gf">🌾 글루텐프리</span>'}
+          ${gfBadge}
           ${areaBadge}
           ${s.district ? `<span class="badge">${esc(s.district)}</span>` : ""}
           ${s.type ? `<span class="badge">${esc(s.type)}</span>` : ""}
         </div>
         <h2 class="detail-title">${esc(s.name)}</h2>
-        ${s.gfNote ? `<p class="detail-sub">${esc(s.gfNote)}</p>` : ""}
+        ${gfNoteHtml}
         ${rows.length ? `<div class="info-list">${rows.join("")}</div>` : '<div style="height:12px"></div>'}
         <div class="action-row">
           <button class="btn ${st === "visited" ? "visited-on" : ""}" type="button" id="btnVisited">✅ 가봤어요</button>
@@ -2108,7 +2206,7 @@
         row.className = "shop-row" + (s.id === selectedId ? " selected" : "");
         row.innerHTML = `
           <div class="shop-row-main">
-            <h3>${esc(s.name)}</h3>
+            <h3>${esc(s.name)}${warnMark(s)}</h3>
             <p>${sub}</p>
           </div>
           ${tag}
