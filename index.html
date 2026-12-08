@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>🌾 전국 글루텐프리 쌀디저트 지도</title>
-  <meta name="description" content="전국의 글루텐프리 쌀디저트 가게를 지역별로 한눈에. 가고 싶어요·가봤어요를 내 폰에 저장하고, 새로 발견한 가게는 함께 제보해요." />
+  <meta name="description" content="전국의 글루텐프리 쌀디저트 가게를 지역별로 한눈에. 새로 발견한 가게는 함께 제보해요." />
   <meta name="theme-color" content="#556b48" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -139,27 +139,6 @@
       .notice { color: #f0c19b; border-color: #6b4a30; }
     }
     .notice .n-ico { flex: none; font-size: 15px; line-height: 1.3; }
-
-    .stats {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .stat-pill {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .stat-pill b { color: var(--accent); }
-    .stat-pill.wish b { color: var(--warm); }
 
     .filters {
       display: flex;
@@ -510,7 +489,6 @@
       background: var(--card-soft);
     }
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 
     .detail-box { padding: 16px; margin-bottom: 14px; }
 
@@ -617,13 +595,6 @@
       padding-top: 1px;
     }
 
-    .action-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
     .btn {
       border: 1px solid var(--line);
       background: var(--card-soft);
@@ -641,8 +612,7 @@
       justify-content: center;
       gap: 6px;
     }
-    .btn.visited-on { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn.wish-on { background: var(--warm); border-color: var(--warm); color: #fff; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 
     .map-links {
       display: grid;
@@ -737,8 +707,6 @@
       color: var(--muted);
       flex: none;
     }
-    .status-tag.visited { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .status-tag.wish { background: var(--warm); color: #fff; border-color: var(--warm); }
     .status-tag.user { background: var(--warm-soft); color: var(--warm); border-color: #ecd3bd; }
 
     .list-cta {
@@ -874,28 +842,6 @@
       border-color: var(--accent);
     }
 
-    .check-line {
-      display: flex;
-      align-items: flex-start;
-      gap: 9px;
-      background: var(--accent-soft);
-      border-radius: 12px;
-      padding: 11px 12px;
-      margin: 4px 0 14px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.45;
-      color: var(--accent);
-    }
-    .check-line input {
-      width: 19px;
-      height: 19px;
-      margin: 1px 0 0;
-      accent-color: var(--accent);
-      flex: none;
-    }
-
     .modal-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
 
     .modal-msg {
@@ -963,12 +909,6 @@
       <button type="button" id="installBtn">설치</button>
     </div>
 
-    <div class="stats">
-      <div class="stat-pill">📍 전체 <b id="totalCount2">57</b></div>
-      <div class="stat-pill">✅ 가봤어요 <b id="visitedCount">0</b></div>
-      <div class="stat-pill wish">🧡 가고 싶어요 <b id="wishCount">0</b></div>
-    </div>
-
     <div class="filters">
       <div class="chip-row scroll" id="areaFilters"></div>
       <div class="chip-row" id="regionRow" hidden></div>
@@ -998,9 +938,6 @@
           <div class="map-hint" id="mapHint">두 손가락으로 확대 · 한 손가락으로 이동</div>
         </div>
         <div class="legend">
-          <span><i class="dot" style="background:#b96e3c"></i>아직 미방문</span>
-          <span><i class="dot" style="background:#e0915c"></i>가고 싶어요</span>
-          <span><i class="dot" style="background:#556b48"></i>가봤어요</span>
           <span id="legendCluster">숫자 핀은 가게가 모인 곳 (눌러서 펼치기)</span>
           <span><i class="warn-mark">⚠️</i>일부 메뉴만 GF · 확인이 필요한 가게</span>
           <span>핀을 눌러 상세 정보를 확인하세요</span>
@@ -1021,7 +958,6 @@
     </div>
 
     <p class="footer-note">
-      즐겨찾기(가고 싶어요·가봤어요)는 이 기기에만 저장돼요.<br />
       가게 정보는 2026년 12월 기준이며, 바뀐 부분은 제보로 함께 채워요.
     </p>
   </div>
@@ -1039,7 +975,6 @@
       <div id="reportForm">
         <div class="warm-box">
           <p>🧡 내가 제보한 가게를 모두가 함께 볼 수 있어요</p>
-          <p>🧡 내가 자주 가는 가게, 제보하면서 내 즐겨찾기에도 저장해 두세요</p>
         </div>
 
         <p class="modal-msg" id="formMsg"></p>
@@ -1085,14 +1020,9 @@
           <input type="text" id="rNote" placeholder="예) 쌀가루로 구운 쑥 쌀케이크가 맛있어요" autocomplete="off" />
         </div>
 
-        <label class="check-line" for="rFav">
-          <input type="checkbox" id="rFav" checked />
-          <span>내 즐겨찾기에도 바로 추가하기</span>
-        </label>
-
         <div class="modal-actions">
           <button class="btn" type="button" id="cancelBtn">취소</button>
-          <button class="btn visited-on" type="button" id="submitBtn">제보 보내기</button>
+          <button class="btn primary" type="button" id="submitBtn">제보 보내기</button>
         </div>
       </div>
 
@@ -1100,7 +1030,7 @@
         <div class="big">🌾</div>
         <h3 id="doneTitle">제보 고마워요!</h3>
         <p id="doneText"></p>
-        <button class="btn visited-on" type="button" id="doneBtn">확인</button>
+        <button class="btn primary" type="button" id="doneBtn">확인</button>
       </div>
     </div>
   </div>
@@ -1117,11 +1047,10 @@
   <script>
     /* =========================================================
        제보 연결 주소 (Google Apps Script 웹앱 URL)
-       비어 있으면 앱은 즐겨찾기·로컬 저장만 하고 에러 없이 동작합니다.
+       비어 있으면 앱은 로컬 저장만 하고 에러 없이 동작합니다.
        ========================================================= */
     const SCRIPT_URL = "";
 
-    const FAV_KEY = "rice_fav_v1";
     const REPORT_KEY = "rice_reports_v1";
 
     const AREA_ORDER = ["서울", "경기·인천", "부산·경남", "대구·경북", "대전·충청", "광주·전라", "강원·제주"];
@@ -1139,19 +1068,6 @@
     let loadFailed = false;
 
     /* ---------- 저장소 ---------- */
-    function loadFavs() {
-      try { return JSON.parse(localStorage.getItem(FAV_KEY) || "{}") || {}; }
-      catch (e) { return {}; }
-    }
-    function saveFavs(f) {
-      try { localStorage.setItem(FAV_KEY, JSON.stringify(f)); } catch (e) {}
-    }
-    function getStatus(id) { return loadFavs()[id] || ""; }
-    function setStatus(id, val) {
-      const f = loadFavs();
-      if (!val) delete f[id]; else f[id] = val;
-      saveFavs(f);
-    }
     function loadMyReports() {
       try { return JSON.parse(localStorage.getItem(REPORT_KEY) || "[]") || []; }
       catch (e) { return []; }
@@ -1366,23 +1282,10 @@
 
     /* ---------- 렌더 ---------- */
     function updateStats() {
-      const list = allPlaces();
-      const f = loadFavs();
-      let visited = 0, wish = 0;
-      list.forEach(s => {
-        if (f[s.id] === "visited") visited++;
-        else if (f[s.id] === "wish") wish++;
-      });
-      document.getElementById("totalCount").textContent = list.length;
-      document.getElementById("totalCount2").textContent = list.length;
-      document.getElementById("visitedCount").textContent = visited;
-      document.getElementById("wishCount").textContent = wish;
+      document.getElementById("totalCount").textContent = allPlaces().length;
     }
 
-    function pinColor(id) {
-      const st = getStatus(id);
-      return st === "visited" ? "#556b48" : (st === "wish" ? "#e0915c" : "#b96e3c");
-    }
+    const PIN_COLOR = "#b96e3c";
 
     function shortNameOf(name) {
       return name.split(" (")[0].replace(" 압구정점", "").replace(" 망원 본점", "");
@@ -1548,17 +1451,14 @@
     function pinIcon(s, sel) {
       return L.divIcon({
         className: "shop-marker",
-        html: '<span class="shop-pin' + (sel ? " sel" : "") + '" style="background:' + pinColor(s.id) + '"></span>',
+        html: '<span class="shop-pin' + (sel ? " sel" : "") + '" style="background:' + PIN_COLOR + '"></span>',
         iconSize: sel ? [26, 26] : [18, 18],
         iconAnchor: sel ? [13, 13] : [9, 9]
       });
     }
 
     function popupHtml(s) {
-      const st = getStatus(s.id);
-      const tag = st === "visited" ? "✅ 가봤어요"
-        : (st === "wish" ? "🧡 가고 싶어요"
-        : (s.source === "user" ? "🙋 사용자 제보" : esc(s.type || "")));
+      const tag = s.source === "user" ? "🙋 사용자 제보" : esc(s.type || "");
       const sub = [areaOf(s) !== "서울" ? areaOf(s) : "", s.district, tag].filter(Boolean).join(" · ");
       return "<div><b>" + esc(s.name) + warnMark(s) + "</b><span>" + esc(sub) + "</span></div>";
     }
@@ -1959,7 +1859,7 @@
     function naverPinIcon(s, sel) {
       const size = sel ? 26 : 18;
       return {
-        content: '<span class="shop-pin' + (sel ? " sel" : "") + '" style="background:' + pinColor(s.id) + '"></span>',
+        content: '<span class="shop-pin' + (sel ? " sel" : "") + '" style="background:' + PIN_COLOR + '"></span>',
         size: new naver.maps.Size(size, size),
         anchor: new naver.maps.Point(size / 2, size / 2)
       };
@@ -2131,7 +2031,6 @@
       }
       const s = allPlaces().find(x => x.id === selectedId);
       if (!s) { box.innerHTML = '<p class="empty">가게를 선택해 주세요.</p>'; return; }
-      const st = getStatus(s.id);
 
       const rows = [];
       if (s.menu) rows.push(`<div class="info-item"><span class="info-label">대표 메뉴</span><span>${esc(s.menu)}</span></div>`);
@@ -2160,25 +2059,12 @@
         <h2 class="detail-title">${esc(s.name)}</h2>
         ${gfNoteHtml}
         ${rows.length ? `<div class="info-list">${rows.join("")}</div>` : '<div style="height:12px"></div>'}
-        <div class="action-row">
-          <button class="btn ${st === "visited" ? "visited-on" : ""}" type="button" id="btnVisited">✅ 가봤어요</button>
-          <button class="btn ${st === "wish" ? "wish-on" : ""}" type="button" id="btnWish">🧡 가고 싶어요</button>
-        </div>
         <div class="map-links">
           <a class="map-btn" href="${esc(naverLink(s))}" target="_blank" rel="noopener"><span class="mk naver">N</span>네이버지도</a>
           <a class="map-btn" href="${esc(kakaoLink(s))}" target="_blank" rel="noopener"><span class="mk kakao">K</span>카카오맵</a>
           <a class="map-btn" href="${esc(googleLink(s))}" target="_blank" rel="noopener"><span class="mk google">G</span>구글지도</a>
         </div>
       `;
-
-      document.getElementById("btnVisited").onclick = () => {
-        setStatus(s.id, st === "visited" ? "" : "visited");
-        renderAll();
-      };
-      document.getElementById("btnWish").onclick = () => {
-        setStatus(s.id, st === "wish" ? "" : "wish");
-        renderAll();
-      };
     }
 
     function renderList(filtered) {
@@ -2190,12 +2076,9 @@
         return;
       }
       filtered.forEach(s => {
-        const st = getStatus(s.id);
-        let tag;
-        if (st === "visited") tag = '<span class="status-tag visited">가봤어요</span>';
-        else if (st === "wish") tag = '<span class="status-tag wish">가고 싶어요</span>';
-        else if (s.source === "user") tag = '<span class="status-tag user">사용자 제보</span>';
-        else tag = `<span class="status-tag">${esc(s.type)}</span>`;
+        const tag = s.source === "user"
+          ? '<span class="status-tag user">사용자 제보</span>'
+          : `<span class="status-tag">${esc(s.type)}</span>`;
 
         const sub = s.source === "user"
           ? esc((areaOf(s) !== "서울" ? areaOf(s) + " · " : "") + (s.district || "동네 미기재"))
@@ -2326,7 +2209,6 @@
       const sigungu = sigunguRaw === "__custom__" ? "" : sigunguRaw;
       const detail = document.getElementById("rDistrict").value.trim();
       const note = document.getElementById("rNote").value.trim();
-      const addFav = document.getElementById("rFav").checked;
 
       if (!name) { showMsg("가게 이름을 적어 주세요."); document.getElementById("rName").focus(); return; }
       if (sigunguRaw === "__custom__" && !detail) {
@@ -2364,8 +2246,6 @@
         }
       }
 
-      if (addFav) setStatus("user-" + id, "wish");
-
       await loadReports();
       if (activeArea !== "all" && activeArea !== area) {
         activeArea = area;
@@ -2379,14 +2259,13 @@
       document.getElementById("doneTitle").textContent = "제보 고마워요!";
       document.getElementById("doneText").innerHTML = shared
         ? `모두의 지도에 <b>사용자 제보</b>로 함께 올라갈게요.<br />방문 전 영업 여부와 글루텐프리 여부는 직접 확인해 주세요!`
-        : `지금은 이 기기와 내 즐겨찾기에만 저장했어요.<br />공용 제보 연결이 되면 모두 함께 볼 수 있어요.`;
+        : `지금은 이 기기에만 저장했어요.<br />공용 제보 연결이 되면 모두 함께 볼 수 있어요.`;
 
       submitBtn.disabled = false;
       submitBtn.textContent = "제보 보내기";
       document.getElementById("rName").value = "";
       document.getElementById("rDistrict").value = "";
       document.getElementById("rNote").value = "";
-      document.getElementById("rFav").checked = true;
     };
 
     /* ---------- PWA 설치 ---------- */
