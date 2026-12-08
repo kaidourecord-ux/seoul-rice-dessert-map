@@ -16,19 +16,23 @@
     <div><p class="cap">모바일 390×844</p><iframe id="phone" src="./"></iframe></div>
   </div>
   <script>
-    // 확인용 옵션: ?scroll=detail|list|map&area=서울
+    // 확인용 옵션: ?scroll=detail|list|map&area=서울&clean=1(이 브라우저에 남은 테스트 제보 지우기)
     const q = new URLSearchParams(location.search);
     const scroll = q.get('scroll');
     const area = q.get('area');
+    const clean = q.get('clean') === '1';
 
     function prep(w) {
+      if (clean) {
+        try { w.localStorage.removeItem('rice_reports_v1'); } catch (e) {}
+      }
       if (area) {
         const b = Array.from(w.document.querySelectorAll('#areaFilters .chip')).find(x => x.textContent.trim().indexOf(area) === 0);
         if (b) b.click();
       }
       if (scroll) {
         const el = scroll === 'detail' ? w.document.getElementById('detailBox') : (scroll === 'list' ? w.document.querySelector('.list-box') : w.document.getElementById('mapViewport'));
-        if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 8);
+        if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 14);
       }
     }
 
