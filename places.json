@@ -573,23 +573,6 @@
       "google": "https://maps.google.com/?cid=1874084494045932899"
     },
     {
-      "id": "ake",
-      "name": "에이크 (ake)",
-      "district": "고양 덕양",
-      "region": "",
-      "area": "경기·인천",
-      "type": "케이크",
-      "lat": 37.59494,
-      "lng": 126.89218,
-      "address": "경기 고양시 덕양구 향기로 56 스카이타워 1층 103호",
-      "hours": "10:00 - 19:00 (화 휴무 · 픽업 시간은 예약 시 확인)",
-      "gfNote": "국산 100% 쌀가루로 만드는 주문제작 쌀케이크·쌀디저트 전문",
-      "menu": "주문제작 글루텐프리 쌀케이크, 쌀 디저트",
-      "naver": "https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%20%EA%B3%A0%EC%96%91%EC%8B%9C%20%EB%8D%95%EC%96%91%EA%B5%AC%20%ED%96%A5%EA%B8%B0%EB%A1%9C%2056",
-      "kakao": "https://map.kakao.com/?q=%EA%B2%BD%EA%B8%B0%20%EA%B3%A0%EC%96%91%EC%8B%9C%20%EB%8D%95%EC%96%91%EA%B5%AC%20%ED%96%A5%EA%B8%B0%EB%A1%9C%2056",
-      "google": "https://maps.google.com/?cid=2123803837098113296"
-    },
-    {
       "id": "jigubon",
       "name": "지구본 비건베이커리 송도",
       "district": "인천 송도",
