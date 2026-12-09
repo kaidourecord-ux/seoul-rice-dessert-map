@@ -426,6 +426,24 @@
     .ni-card b { display: block; font-size: 14px; font-weight: 800; }
     .ni-card span { color: var(--muted); font-size: 12px; }
 
+    /* 말풍선을 누르면 아래 상세 카드로 내려갑니다 */
+    .popup-tap {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .popup-tap .popup-go,
+    .ni-card .popup-tap .popup-go,
+    .leaflet-popup-content .popup-tap .popup-go {
+      display: block;
+      margin-top: 5px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .popup-tap:active .popup-go { text-decoration: underline; }
+
     #map {</
       position: absolute;
       inset: 0;
@@ -564,7 +582,7 @@
     }
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
 
-    .detail-box { padding: 16px; margin-bottom: 14px; }
+    .detail-box { padding: 16px; margin-bottom: 14px; scroll-margin-top: 12px; }
 
     .badge-row {
       display: flex;
@@ -1018,7 +1036,7 @@
         <div class="legend">
           <span id="legendCluster">숫자 핀은 가게가 모인 곳 (눌러서 펼치기)</span>
           <span><i class="warn-mark">⚠️</i>일부 메뉴만 GF · 확인이 필요한 가게</span>
-          <span>핀을 눌러 상세 정보를 확인하세요</span>
+          <span>핀을 누르면 아래 상세 카드로 내려가요</span>
         </div>
       </section>
 
@@ -1419,8 +1437,61 @@
     }
 
     function scrollToDetail() {
-      document.getElementById("detailBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const box = document.getElementById("detailBox");
+      if (!box) return;
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      box.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     }
+
+    /* =========================================================
+       지도 말풍선(네이버 InfoWindow · Leaflet Popup) 터치 → 상세 카드로 이동
+       ========================================================= */
+    let lastPopupTapTs = 0;
+    function popupTapTarget(node) {
+      let el = node;
+      while (el && el.nodeType === 1) {
+        if (el.getAttribute && el.getAttribute("data-popup-tap") != null) return el;
+        el = el.parentNode;
+      }
+      return null;
+    }
+    /* 지도 위 작은 핀을 잘못 짚었을 때는 그대로 두고, 말풍선만 상세로 보냅니다. */
+    function closeMapPopups() {
+      if (naverInfo) { try { naverInfo.close(); } catch (e) {} }
+      if (map) { try { map.closePopup(); } catch (e) {} }
+    }
+    function tapPopupToDetail(id) {
+      const pid = String(id || "").trim();
+      if (!pid) return;
+      const s = allPlaces().find(x => x.id === pid);
+      if (!s) return;
+      if (selectedId !== pid) {
+        selectedId = pid;
+        renderAll();
+      }
+      closeMapPopups();
+      scrollToDetail();
+    }
+    function onPopupTap(ev) {
+      const el = popupTapTarget(ev.target);
+      if (!el) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const now = Date.now();
+      if (now - lastPopupTapTs < 600) return;
+      lastPopupTapTs = now;
+      tapPopupToDetail(el.getAttribute("data-popup-tap"));
+    }
+    function onPopupKey(ev) {
+      if (ev.key !== "Enter" && ev.key !== " " && ev.key !== "Spacebar") return;
+      const el = popupTapTarget(ev.target);
+      if (!el) return;
+      ev.preventDefault();
+      tapPopupToDetail(el.getAttribute("data-popup-tap"));
+    }
+    document.addEventListener("click", onPopupTap, true);
+    document.addEventListener("touchend", onPopupTap, true);
+    document.addEventListener("keydown", onPopupKey, true);
 
     /* =========================================================
        Leaflet 실제 지도
@@ -1587,7 +1658,12 @@
     function popupHtml(s) {
       const tag = s.source === "user" ? "🙋 사용자 제보" : esc(s.type || "");
       const sub = [areaOf(s) !== "서울" ? areaOf(s) : "", s.district, tag].filter(Boolean).join(" · ");
-      return "<div><b>" + esc(s.name) + warnMark(s) + "</b><span>" + esc(sub) + "</span></div>";
+      return '<div class="popup-tap" role="button" tabindex="0" data-popup-tap="' + esc(s.id) + '"'
+        + ' aria-label="' + esc(s.name) + ' 상세 보기">'
+        + "<b>" + esc(s.name) + warnMark(s) + "</b>"
+        + "<span>" + esc(sub) + "</span>"
+        + '<span class="popup-go">눌러서 상세 보기 ›</span>'
+        + "</div>";
     }
 
     function renderPins(filtered) {
@@ -2414,8 +2490,22 @@
 
     if ("serviceWorker" in navigator &&
         (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      /* 새 서비스워커가 제어를 넘겨받으면 한 번만 새로고침해 최신 화면을 보여 줍니다.
+         (첫 설치 때는 그대로 두고, 예전 캐시를 쓰던 방문자만 새 화면을 받습니다.
+          sessionStorage 표시로 무한 새로고침을 막습니다) */
+      const hadController = !!navigator.serviceWorker.controller;
+      let swReloaded = false;
+      try { swReloaded = sessionStorage.getItem("rice_sw_reload") === "1"; } catch (e) {}
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (swReloaded || !hadController) return;
+        swReloaded = true;
+        try { sessionStorage.setItem("rice_sw_reload", "1"); } catch (e) {}
+        location.reload();
+      });
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js").then(reg => {
+          if (reg.waiting) { try { reg.waiting.postMessage({ type: "SKIP_WAITING" }); } catch (e) {} }
+        }).catch(() => {});
       });
     }
 

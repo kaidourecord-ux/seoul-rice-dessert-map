@@ -1,10 +1,10 @@
 /* 전국 글루텐프리 쌀디저트 지도 — Service Worker
-   - index.html 등 앱 화면: 네트워크 우선(최신 반영) → 실패 시 캐시
+   - index.html 등 앱 화면: 네트워크 우선(브라우저 HTTP 캐시도 건너뛰고 새로 받음) → 실패 시 캐시
    - places.json: 항상 네트워크에서 새로 받아오고, 성공할 때마다 캐시에 저장
      (앱을 열 때마다 최신 가게 목록이 자동 반영됩니다)
    - 그 밖의 정적 파일: 캐시 우선
    - 옵션을 바꿨을 때는 CACHE 이름의 버전을 올려 주세요. */
-const CACHE = "rice-map-v13";
+const CACHE = "rice-map-v14";
 const SHELL = [
   "./",
   "./index.html",
@@ -36,6 +36,11 @@ self.addEventListener("activate", event => {
   );
 });
 
+/* 페이지가 기다리는 새 버전을 바로 쓰도록 합니다. */
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
 self.addEventListener("fetch", event => {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -43,10 +48,10 @@ self.addEventListener("fetch", event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Apps Script 등 외부 요청은 그대로 둡니다.
 
-  // 앱 화면(HTML): 네트워크 우선
+  // 앱 화면(HTML): 네트워크 우선 — 브라우저 HTTP 캐시(최대 10분)도 건너뛰어 새 화면을 받습니다.
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: "reload", credentials: "same-origin" })
         .then(res => {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put("./index.html", copy)).catch(() => {});
@@ -60,7 +65,7 @@ self.addEventListener("fetch", event => {
   // 가게 목록: network-first (열 때마다 최신)
   if (url.pathname.endsWith("/places.json")) {
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: "reload", credentials: "same-origin" })
         .then(res => {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
