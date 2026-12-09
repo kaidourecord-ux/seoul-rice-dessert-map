@@ -946,6 +946,65 @@
     }
     .modal-msg.show { display: block; }
 
+    /* 제보 모달 — 글루텐프리 구분 선택 */
+    .gf-pick {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .gf-opt {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 9px 10px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .gf-opt .em { font-size: 15px; flex: none; }
+    .gf-opt .lbl { min-width: 0; }
+    .gf-opt.wide { grid-column: 1 / -1; }
+    .gf-opt .chk {
+      margin-left: auto;
+      flex: none;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      opacity: 0;
+    }
+    .gf-opt[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    .gf-opt[aria-pressed="true"] .chk { opacity: 1; }
+    .gf-opt.partial[aria-pressed="true"] {
+      border-color: var(--warn-line);
+      background: var(--warn-soft);
+      box-shadow: inset 0 0 0 1px var(--warn-line);
+    }
+    .gf-opt.partial[aria-pressed="true"] .chk { color: var(--warn-solid); }
+    .gf-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .gf-opt.partial[aria-pressed="true"] .chk { color: var(--warn-ink); }
+    }
+    :root[data-theme="dark"] .gf-opt.partial[aria-pressed="true"] .chk { color: var(--warn-ink); }
+    .gf-hint {
+      margin: 6px 0 0;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
     .done-box { text-align: center; padding: 8px 4px 4px; }
     .done-box .big { font-size: 40px; line-height: 1.2; }
     .done-box h3 { margin: 8px 0 0; font-size: 17px; font-weight: 800; }
@@ -1108,6 +1167,21 @@
           </div>
         </div>
         <div class="field">
+          <label id="gfLabel">글루텐프리 구분 <span class="req">*</span></label>
+          <div class="gf-pick" id="gfPick" role="group" aria-labelledby="gfLabel">
+            <button class="gf-opt" type="button" data-gf="full" aria-pressed="false">
+              <span class="em" aria-hidden="true">🌾</span><span class="lbl">완전 글루텐프리</span><span class="chk" aria-hidden="true">✓</span>
+            </button>
+            <button class="gf-opt partial" type="button" data-gf="partial" aria-pressed="false">
+              <span class="em" aria-hidden="true">⚠️</span><span class="lbl">일부 메뉴만 프리</span><span class="chk" aria-hidden="true">✓</span>
+            </button>
+            <button class="gf-opt wide" type="button" data-gf="unknown" aria-pressed="false">
+              <span class="em" aria-hidden="true">❓</span><span class="lbl">잘 모름 / 확인 필요</span><span class="chk" aria-hidden="true">✓</span>
+            </button>
+          </div>
+          <p class="gf-hint">가게에서 확인한 그대로 골라 주세요. 모르면 ‘잘 모름’으로.</p>
+        </div>
+        <div class="field">
           <label for="rDistrict">상세 동네 / 도로명 (선택)</label>
           <input type="text" id="rDistrict" placeholder="예) 군자동 / 능동로 265" autocomplete="off" />
         </div>
@@ -1219,6 +1293,8 @@
         address: r.address || r.district || "",
         hours: "",
         gfNote: r.note || "",
+        gfLevel: r.gfLevel || "",
+        gfLabel: r.gfLabel || "",
         menu: "",
         source: "user",
         naver: "", kakao: "", google: ""
@@ -2205,10 +2281,19 @@
       partial: { badge: "일부 GF · 교차오염 주의" },
       check: { badge: "GF 확인 필요" }
     };
+    /* 제보할 때 고르는 글루텐프리 구분 */
+    const GF_LABEL = { full: "완전 글루텐프리", partial: "일부 메뉴만 프리", unknown: "잘 모름 / 확인 필요" };
     const GF_PARTIAL_RE = /일부 메뉴|일부 품목|혼재|교차오염|GF 아님|글루텐 함유|밀가루 메뉴|밀가루일 수|비GF/;
     const GF_CHECK_RE = /확인 필요|확인 권장|확인되지 않|매장 확인|대부분 메뉴/;
     function gfState(p) {
-      if (!p || p.source === "user") return { level: "user", badge: "사용자 제보" };
+      if (!p) return { level: "full", badge: "" };
+      if (p.source === "user") {
+        /* 제보 때 고른 구분을 그대로 반영합니다. 구분이 없는 예전 제보는 '사용자 제보'로만 표시. */
+        if (p.gfLevel === "full") return { level: "full", badge: "", user: true };
+        if (p.gfLevel === "partial") return { level: "partial", badge: GF_LABEL.partial, user: true };
+        if (p.gfLevel === "unknown") return { level: "check", badge: GF_LABEL.unknown, user: true };
+        return { level: "user", badge: "사용자 제보" };
+      }
       let level = p.gfLevel;
       if (level !== "partial" && level !== "check") {
         const note = p.gfNote || "";
@@ -2244,11 +2329,12 @@
       const gfs = gfState(s);
       const gfBadge = gfs.level === "user"
         ? '<span class="badge user">🙋 사용자 제보</span>'
-        : (gfs.level === "full"
+        : ((gfs.level === "full"
           ? '<span class="badge gf">🌾 글루텐프리</span>'
-          : `<span class="badge warn${gfs.level === "check" ? " check" : ""}">⚠️ ${esc(gfs.badge)}</span>`);
+          : `<span class="badge warn${gfs.level === "check" ? " check" : ""}">⚠️ ${esc(gfs.badge)}</span>`)
+          + (gfs.user ? '<span class="badge user">🙋 사용자 제보</span>' : ""));
       const gfNoteHtml = !s.gfNote ? ""
-        : (isGfWarn(s)
+        : (isGfWarn(s) && s.source !== "user"
           ? `<div class="gf-warn" role="note"><span class="ico" aria-hidden="true">⚠️</span><span>${esc(s.gfNote)}</span></div>`
           : `<p class="detail-sub">${esc(s.gfNote)}</p>`);
 
@@ -2356,6 +2442,21 @@
     const rSidoEl = document.getElementById("rSido");
     const rSigunguEl = document.getElementById("rSigungu");
 
+    /* 글루텐프리 구분 선택 (알약 버튼) */
+    const gfPickEl = document.getElementById("gfPick");
+    let gfChoice = "";
+    function setGfChoice(value) {
+      gfChoice = value || "";
+      gfPickEl.querySelectorAll(".gf-opt").forEach(b => {
+        b.setAttribute("aria-pressed", b.dataset.gf === gfChoice ? "true" : "false");
+      });
+    }
+    gfPickEl.addEventListener("click", e => {
+      const btn = e.target.closest(".gf-opt");
+      if (!btn) return;
+      setGfChoice(btn.dataset.gf);
+    });
+
     function fillSigungu(sido) {
       const info = SIDO_DATA[sido] || SIDO_DATA["서울특별시"];
       rSigunguEl.innerHTML = "";
@@ -2381,6 +2482,7 @@
       const initSido = AREA_DEFAULT_SIDO[activeArea] || "서울특별시";
       rSidoEl.value = initSido;
       fillSigungu(initSido);
+      setGfChoice("");
       modal.hidden = false;
       document.body.style.overflow = "hidden";
       setTimeout(() => document.getElementById("rName").focus(), 50);
@@ -2414,11 +2516,18 @@
       const sigungu = sigunguRaw === "__custom__" ? "" : sigunguRaw;
       const detail = document.getElementById("rDistrict").value.trim();
       const note = document.getElementById("rNote").value.trim();
+      const gfLevel = gfChoice;
+      const gfLabel = GF_LABEL[gfLevel] || "";
 
       if (!name) { showMsg("가게 이름을 적어 주세요."); document.getElementById("rName").focus(); return; }
       if (sigunguRaw === "__custom__" && !detail) {
         showMsg("상세 동네나 주소를 적어 주세요.");
         document.getElementById("rDistrict").focus();
+        return;
+      }
+      if (!gfLevel) {
+        showMsg("글루텐프리 구분을 하나 골라 주세요.");
+        gfPickEl.scrollIntoView({ block: "center", behavior: "smooth" });
         return;
       }
 
@@ -2434,7 +2543,7 @@
       // 이 기기에 내 제보로 저장
       const mine = loadMyReports();
       const id = "r" + Date.now().toString(36);
-      mine.push({ id, name, area, district, address, note, ts: new Date().toISOString() });
+      mine.push({ id, name, area, district, address, note, gfLevel, gfLabel, ts: new Date().toISOString() });
       saveMyReports(mine);
 
       let shared = false;
@@ -2443,7 +2552,7 @@
           await fetch(SCRIPT_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ name, area, district, address, note })
+            body: JSON.stringify({ name, area, district, address, note, gfLevel, gfLabel })
           });
           shared = true;
         } catch (e) {
@@ -2471,6 +2580,7 @@
       document.getElementById("rName").value = "";
       document.getElementById("rDistrict").value = "";
       document.getElementById("rNote").value = "";
+      setGfChoice("");
     };
 
     /* ---------- PWA 설치 ---------- */

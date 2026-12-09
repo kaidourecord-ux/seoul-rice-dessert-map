@@ -20,8 +20,9 @@
  *
  * ── 시트 사용법 ───────────────────────────────────────────
  * · 제보가 들어오면 아래 칸에 한 줄씩 쌓입니다.
- *   timestamp | name | district | address | note | lat | lng | status | area
+ *   timestamp | name | district | address | note | lat | lng | status | area | gfLevel
  *   (area는 나중에 붙인 9번째 칸이라, 예전에 쌓인 줄은 비어 있으면 서울로 봅니다.)
+ *   (gfLevel은 10번째 칸으로, 앱에서 고른 '완전 글루텐프리 / 일부 메뉴만 프리 / 잘 모름·확인 필요'를 적습니다.)
  * · status 칸에  hidden  이라고 적으면 그 제보는 앱에 보이지 않습니다.
  *   (장난 글·폐업 가게를 지우지 않고 숨길 때 사용)
  * · 행을 지워도 되지만, 숨김(hidden)이 더 안전합니다.
@@ -55,6 +56,7 @@ function doPost(e) {
     var address = clean_(body.address, 200);
     var note = clean_(body.note, 200);
     var area = clean_(body.area, 20);
+    var gfLabel = clean_(body.gfLabel, 20);
 
     if (!name || !district) {
       return json_({ ok: false, error: "가게 이름과 동네/주소는 꼭 필요해요." });
@@ -77,7 +79,8 @@ function doPost(e) {
         geo.lat,
         geo.lng,
         "shared",
-        area
+        area,
+        gfLabel
       ]);
     } finally {
       lock.releaseLock();
@@ -94,7 +97,11 @@ function getSheet_() {
   var ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["timestamp", "name", "district", "address", "note", "lat", "lng", "status", "area"]);
+    sheet.appendRow(["timestamp", "name", "district", "address", "note", "lat", "lng", "status", "area", "gfLevel"]);
+  } else {
+    // 예전 9칸 시트에도 10번째 칸 이름을 한 번 붙여 둡니다.
+    var head = sheet.getRange(1, 1, 1, 10).getValues()[0];
+    if (!String(head[9] || "").trim()) sheet.getRange(1, 10).setValue("gfLevel");
   }
   return sheet;
 }
@@ -104,7 +111,7 @@ function readReports_() {
   var last = sheet.getLastRow();
   if (last < 2) return [];
 
-  var values = sheet.getRange(2, 1, last - 1, 9).getValues();
+  var values = sheet.getRange(2, 1, last - 1, 10).getValues();
   var out = [];
   for (var i = 0; i < values.length; i++) {
     var r = values[i];
@@ -121,6 +128,8 @@ function readReports_() {
       lat: number_(r[5]),
       lng: number_(r[6]),
       area: clean_(r[8], 20) || "서울",
+      gfLabel: clean_(r[9], 20),
+      gfLevel: gfLevel_(r[9]),
       ts: String(r[0] || "")
     });
   }
@@ -146,6 +155,13 @@ function isDuplicate_(sheet, name, district) {
 }
 
 /* ===== 도움 함수 ===== */
+function gfLevel_(label) {
+  var s = String(label == null ? "" : label).trim();
+  if (s === "완전 글루텐프리") return "full";
+  if (s === "일부 메뉴만 프리") return "partial";
+  if (s === "잘 모름 / 확인 필요") return "unknown";
+  return "";
+}
 function geocode_(query) {
   try {
     var res = Maps.newGeocoder().setRegion("kr").geocode(query);
