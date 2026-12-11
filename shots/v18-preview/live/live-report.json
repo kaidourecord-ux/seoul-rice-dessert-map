@@ -1,0 +1,267 @@
+{
+ "v18-phone-light": {
+  "design": "v18",
+  "mapTop": 297,
+  "mapHeight": 473,
+  "total": "76",
+  "filtered": "76곳 표시 중",
+  "rows": 76,
+  "groups": [
+   "서울30곳",
+   "경기·인천11곳",
+   "부산·경남7곳",
+   "대구·경북4곳",
+   "대전·충청8곳",
+   "광주·전라8곳",
+   "강원·제주8곳"
+  ],
+  "titleFont": "\"Gowun Batang\", \"Noto Serif KR\", serif / 700",
+  "bodyFont": "\"Pretendard Variable\", Pretendard, system-ui, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+  "gowunLoaded": true,
+  "gowunStatus": [
+   "Gowun Batang:700:unloaded",
+   "Gowun Batang:700:loaded"
+  ],
+  "themeColor": "#faf6ee",
+  "bg": "#faf6ee",
+  "card": "#fffdf9",
+  "tileFilter": "none",
+  "legendShown": "none",
+  "modeSwitchLeft": 25,
+  "gfTags": [
+   "완전 GF",
+   "완전 GF",
+   "완전 GF",
+   "완전 GF"
+  ],
+  "firstRow": "🍰\n오무오무 (OMUOMU)\n\n광진구 군자 · 통단호박 쌀케이크\n\n완전 GF",
+  "mapZoom": 6.5,
+  "mapBounds": [
+   "32.97",
+   "125.01",
+   "38.92",
+   "130.60"
+  ],
+  "maxBounds": "set",
+  "maxBoundsViscosity": 0.6,
+  "interactions": {
+   "search_군자": {
+    "label": "검색 결과 2곳",
+    "rows": 2,
+    "first": "🍰\n오무오무 (OMUOMU)\n\n광진구 군자 · 통단호박 쌀케이크\n\n완전 GF"
+   },
+   "search_cleared": {
+    "label": "76곳 표시 중",
+    "rows": 76
+   },
+   "row_click_detail": "꼬메131 (comme131)",
+   "area_gyeonggi": {
+    "label": "11곳 표시 중",
+    "groups": 0,
+    "mapTitle": "🗺️ 경기·인천 쌀디저트 핀"
+   },
+   "area_seoul": {
+    "label": "30곳 표시 중",
+    "regionRowHidden": false
+   },
+   "type_cake": "12곳 표시 중",
+   "legend_before": "none",
+   "legend_after": "flex",
+   "dark_after_toggle": {
+    "theme": "dark",
+    "bg": "#17130f",
+    "themeColor": "#17130f",
+    "navDark": "map-engine-hidden naver-map-dark"
+   },
+   "map_links": [
+    "N네이버지도 -> https://map.naver.com/p/search/%EC%98%A4%EB%AC%B4%EC%98%A4%EB%AC%B4%20(OMUOMU)",
+    "K카카오맵 -> https://map.kakao.com/link/search/%EC%98%A4%EB%AC%B4%EC%98%A4%EB%AC%B4%20(OMUOMU)",
+    "G구글지도 -> https://maps.google.com/?cid=18172963692837104995"
+   ],
+   "edit_modal": {
+    "open": true,
+    "name": "오무오무 (OMUOMU)",
+    "meta": "서울특별시 광진구",
+    "addr": "현재 주소 · 서울 광진구 능동로37길 40-5 1층"
+   },
+   "report_modal": true
+  },
+  "console_errors": [],
+  "console_warnings": []
+ },
+ "v18-phone-dark": {
+  "design": "v18",
+  "mapTop": 297,
+  "mapHeight": 473,
+  "total": "76",
+  "filtered": "76곳 표시 중",
+  "rows": 76,
+  "groups": [
+   "서울30곳",
+   "경기·인천11곳",
+   "부산·경남7곳",
+   "대구·경북4곳",
+   "대전·충청8곳",
+   "광주·전라8곳",
+   "강원·제주8곳"
+  ],
+  "titleFont": "\"Gowun Batang\", \"Noto Serif KR\", serif / 700",
+  "bodyFont": "\"Pretendard Variable\", Pretendard, system-ui, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+  "gowunLoaded": true,
+  "gowunStatus": [
+   "Gowun Batang:700:unloaded",
+   "Gowun Batang:700:loaded"
+  ],
+  "themeColor": "#17130f",
+  "bg": "#17130f",
+  "card": "#221d18",
+  "tileFilter": "invert(1) hue-rotate(180deg) brightness(1.05) contrast(1.15) saturate(0.5)",
+  "legendShown": "none",
+  "modeSwitchLeft": 25,
+  "gfTags": [
+   "완전 GF",
+   "완전 GF",
+   "완전 GF",
+   "완전 GF"
+  ],
+  "firstRow": "🍰\n오무오무 (OMUOMU)\n\n광진구 군자 · 통단호박 쌀케이크\n\n완전 GF",
+  "mapZoom": 6.5,
+  "mapBounds": [
+   "32.97",
+   "125.01",
+   "38.92",
+   "130.60"
+  ],
+  "maxBounds": "set",
+  "maxBoundsViscosity": 0.6,
+  "interactions": {},
+  "console_errors": [],
+  "console_warnings": []
+ },
+ "v18-desktop-light": {
+  "design": "v18",
+  "mapTop": 252,
+  "mapHeight": 520,
+  "total": "76",
+  "filtered": "76곳 표시 중",
+  "rows": 76,
+  "groups": [
+   "서울30곳",
+   "경기·인천11곳",
+   "부산·경남7곳",
+   "대구·경북4곳",
+   "대전·충청8곳",
+   "광주·전라8곳",
+   "강원·제주8곳"
+  ],
+  "titleFont": "\"Gowun Batang\", \"Noto Serif KR\", serif / 700",
+  "bodyFont": "\"Pretendard Variable\", Pretendard, system-ui, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+  "gowunLoaded": true,
+  "gowunStatus": [
+   "Gowun Batang:700:unloaded",
+   "Gowun Batang:700:loaded"
+  ],
+  "themeColor": "#faf6ee",
+  "bg": "#faf6ee",
+  "card": "#fffdf9",
+  "tileFilter": "none",
+  "legendShown": "none",
+  "modeSwitchLeft": 105,
+  "gfTags": [
+   "완전 GF",
+   "완전 GF",
+   "완전 GF",
+   "완전 GF"
+  ],
+  "firstRow": "🍰\n오무오무 (OMUOMU)\n\n광진구 군자 · 통단호박 쌀케이크\n\n완전 GF",
+  "mapZoom": 6.5,
+  "mapBounds": [
+   "32.67",
+   "123.38",
+   "39.21",
+   "132.14"
+  ],
+  "maxBounds": "set",
+  "maxBoundsViscosity": 0.6,
+  "interactions": {},
+  "console_errors": [],
+  "console_warnings": []
+ },
+ "v18-desktop-dark": {
+  "design": "v18",
+  "mapTop": 252,
+  "mapHeight": 520,
+  "total": "76",
+  "filtered": "76곳 표시 중",
+  "rows": 76,
+  "groups": [
+   "서울30곳",
+   "경기·인천11곳",
+   "부산·경남7곳",
+   "대구·경북4곳",
+   "대전·충청8곳",
+   "광주·전라8곳",
+   "강원·제주8곳"
+  ],
+  "titleFont": "\"Gowun Batang\", \"Noto Serif KR\", serif / 700",
+  "bodyFont": "\"Pretendard Variable\", Pretendard, system-ui, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+  "gowunLoaded": true,
+  "gowunStatus": [
+   "Gowun Batang:700:unloaded",
+   "Gowun Batang:700:loaded"
+  ],
+  "themeColor": "#17130f",
+  "bg": "#17130f",
+  "card": "#221d18",
+  "tileFilter": "invert(1) hue-rotate(180deg) brightness(1.05) contrast(1.15) saturate(0.5)",
+  "legendShown": "none",
+  "modeSwitchLeft": 105,
+  "gfTags": [
+   "완전 GF",
+   "완전 GF",
+   "완전 GF",
+   "완전 GF"
+  ],
+  "firstRow": "🍰\n오무오무 (OMUOMU)\n\n광진구 군자 · 통단호박 쌀케이크\n\n완전 GF",
+  "mapZoom": 6.5,
+  "mapBounds": [
+   "32.67",
+   "123.38",
+   "39.21",
+   "132.14"
+  ],
+  "maxBounds": "set",
+  "maxBoundsViscosity": 0.6,
+  "interactions": {},
+  "console_errors": [],
+  "console_warnings": []
+ },
+ "v17-phone-light": {
+  "design": null,
+  "searchVisible": "none",
+  "groups": 0,
+  "rows": 76,
+  "rowTag": "케이크",
+  "legendShown": "flex",
+  "total": "76",
+  "bg": "#faf6ee",
+  "titleFont": "Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif",
+  "bodyFont": "Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif",
+  "navDarkTileFilter": "none",
+  "console_errors": []
+ },
+ "v17-phone-dark": {
+  "design": null,
+  "searchVisible": "none",
+  "groups": 0,
+  "rows": 76,
+  "rowTag": "케이크",
+  "legendShown": "flex",
+  "total": "76",
+  "bg": "#1c1915",
+  "titleFont": "Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif",
+  "bodyFont": "Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif",
+  "navDarkTileFilter": "invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) saturate(0.32) grayscale(0.15)",
+  "console_errors": []
+ }
+}

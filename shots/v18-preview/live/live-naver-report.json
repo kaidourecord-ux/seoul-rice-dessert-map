@@ -1,0 +1,30 @@
+{
+ "light": {
+  "mapMode": "naver",
+  "naverMapCreated": true,
+  "naverAuthFailed": false,
+  "hidden": {
+   "naver": false,
+   "leaflet": true
+  },
+  "naverDarkClass": "",
+  "naverMaxBounds": "set",
+  "noticeShown": "",
+  "mapTop": 297,
+  "console_errors": []
+ },
+ "dark": {
+  "mapMode": "naver",
+  "naverMapCreated": true,
+  "naverAuthFailed": false,
+  "hidden": {
+   "naver": false,
+   "leaflet": true
+  },
+  "naverDarkClass": "naver-map-dark",
+  "naverMaxBounds": "set",
+  "noticeShown": "",
+  "mapTop": 297,
+  "console_errors": []
+ }
+}
