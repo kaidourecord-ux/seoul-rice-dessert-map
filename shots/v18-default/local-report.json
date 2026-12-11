@@ -1,0 +1,343 @@
+{
+ "phone-light": {
+  "designAttr": null,
+  "searchGone": true,
+  "mapTop": 297,
+  "mapHeight": 473,
+  "total": "76",
+  "filtered": "76곳 표시 중",
+  "rows": 76,
+  "groupHeads": [
+   "서울30곳",
+   "경기·인천11곳",
+   "부산·경남7곳",
+   "대구·경북4곳"
+  ],
+  "rowIcons": [
+   "🍰",
+   "🍰",
+   "🥐"
+  ],
+  "gfTags": [
+   "완전 GF",
+   "완전 GF",
+   "완전 GF",
+   "완전 GF"
+  ],
+  "searchBarVisible": true,
+  "legendBtnVisible": true,
+  "legendShown": "none",
+  "titleFont": "\"Gowun Batang\", \"Noto Serif KR\", serif / 700",
+  "gowunLoaded": true,
+  "pretendardLoaded": true,
+  "themeColor": "#faf6ee",
+  "bg": "#faf6ee",
+  "warm": "#9c4a22",
+  "card": "#fffdf9",
+  "theme": "light",
+  "mapMode": "google",
+  "modeBtnOn": "G구글",
+  "naverMapClass": "map-engine-hidden",
+  "naverMapVisible": false,
+  "naverError": true,
+  "leafletMaxBounds": "set",
+  "naverMaxBounds": null,
+  "tileFilter": "none",
+  "detailTitle": "오무오무 (OMUOMU)",
+  "detailBadges": [
+   "🌾 글루텐프리"
+  ],
+  "detailMeta": "광진구 군자 · 케이크",
+  "mapLinks": [
+   "N네이버지도",
+   "K카카오맵",
+   "G구글지도"
+  ],
+  "editBtn": true,
+  "firstRow": "🍰\n오무오무 (OMUOMU)\n\n광진구 군자 · 통단호박 쌀케이크\n\n완전 GF",
+  "interactions": {
+   "search_군자": {
+    "label": "검색 결과 2곳",
+    "rows": 2,
+    "first": "🍰\n오무오무 (OMUOMU)\n\n광진구 군자 · 통단호박 쌀케이크\n\n완전 GF"
+   },
+   "search_cleared": {
+    "label": "76곳 표시 중",
+    "rows": 76
+   },
+   "area_경기인천": {
+    "label": "11곳 표시 중",
+    "groups": 0,
+    "mapTitle": "🗺️ 경기·인천 쌀디저트 핀"
+   },
+   "area_서울": {
+    "label": "30곳 표시 중",
+    "regionRowHidden": false
+   },
+   "row_click_detail": "꼬메131 (comme131)",
+   "edit_modal": {
+    "open": true,
+    "name": "꼬메131 (comme131)",
+    "meta": "서울특별시 강동구",
+    "addr": "현재 주소 · 서울 강동구 올림픽로91길 30 힐스테이트 상가 1층"
+   },
+   "legend_before": "none",
+   "legend_after": "flex",
+   "dark_after_toggle": {
+    "theme": "dark",
+    "bg": "#17130f",
+    "themeColor": "#17130f"
+   }
+  },
+  "console_errors": [
+   [
+    "error",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+   ]
+  ],
+  "console_warnings": []
+ },
+ "phone-dark": {
+  "designAttr": null,
+  "searchGone": true,
+  "mapTop": 297,
+  "mapHeight": 473,
+  "total": "76",
+  "filtered": "76곳 표시 중",
+  "rows": 76,
+  "groupHeads": [
+   "서울30곳",
+   "경기·인천11곳",
+   "부산·경남7곳",
+   "대구·경북4곳"
+  ],
+  "rowIcons": [
+   "🍰",
+   "🍰",
+   "🥐"
+  ],
+  "gfTags": [
+   "완전 GF",
+   "완전 GF",
+   "완전 GF",
+   "완전 GF"
+  ],
+  "searchBarVisible": true,
+  "legendBtnVisible": true,
+  "legendShown": "none",
+  "titleFont": "\"Gowun Batang\", \"Noto Serif KR\", serif / 700",
+  "gowunLoaded": true,
+  "pretendardLoaded": true,
+  "themeColor": "#17130f",
+  "bg": "#17130f",
+  "warm": "#e8a077",
+  "card": "#221d18",
+  "theme": "dark",
+  "mapMode": "google",
+  "modeBtnOn": "G구글",
+  "naverMapClass": "naver-map-dark map-engine-hidden",
+  "naverMapVisible": false,
+  "naverError": true,
+  "leafletMaxBounds": "set",
+  "naverMaxBounds": null,
+  "tileFilter": "invert(1) hue-rotate(180deg) brightness(1.05) contrast(1.15) saturate(0.5)",
+  "detailTitle": "오무오무 (OMUOMU)",
+  "detailBadges": [
+   "🌾 글루텐프리"
+  ],
+  "detailMeta": "광진구 군자 · 케이크",
+  "mapLinks": [
+   "N네이버지도",
+   "K카카오맵",
+   "G구글지도"
+  ],
+  "editBtn": true,
+  "firstRow": "🍰\n오무오무 (OMUOMU)\n\n광진구 군자 · 통단호박 쌀케이크\n\n완전 GF",
+  "interactions": {},
+  "console_errors": [
+   [
+    "error",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+   ]
+  ],
+  "console_warnings": []
+ },
+ "desktop-light": {
+  "designAttr": null,
+  "searchGone": true,
+  "mapTop": 252,
+  "mapHeight": 520,
+  "total": "76",
+  "filtered": "76곳 표시 중",
+  "rows": 76,
+  "groupHeads": [
+   "서울30곳",
+   "경기·인천11곳",
+   "부산·경남7곳",
+   "대구·경북4곳"
+  ],
+  "rowIcons": [
+   "🍰",
+   "🍰",
+   "🥐"
+  ],
+  "gfTags": [
+   "완전 GF",
+   "완전 GF",
+   "완전 GF",
+   "완전 GF"
+  ],
+  "searchBarVisible": true,
+  "legendBtnVisible": true,
+  "legendShown": "none",
+  "titleFont": "\"Gowun Batang\", \"Noto Serif KR\", serif / 700",
+  "gowunLoaded": true,
+  "pretendardLoaded": true,
+  "themeColor": "#faf6ee",
+  "bg": "#faf6ee",
+  "warm": "#9c4a22",
+  "card": "#fffdf9",
+  "theme": "light",
+  "mapMode": "google",
+  "modeBtnOn": "G구글",
+  "naverMapClass": "map-engine-hidden",
+  "naverMapVisible": false,
+  "naverError": true,
+  "leafletMaxBounds": "set",
+  "naverMaxBounds": null,
+  "tileFilter": "none",
+  "detailTitle": "오무오무 (OMUOMU)",
+  "detailBadges": [
+   "🌾 글루텐프리"
+  ],
+  "detailMeta": "광진구 군자 · 케이크",
+  "mapLinks": [
+   "N네이버지도",
+   "K카카오맵",
+   "G구글지도"
+  ],
+  "editBtn": true,
+  "firstRow": "🍰\n오무오무 (OMUOMU)\n\n광진구 군자 · 통단호박 쌀케이크\n\n완전 GF",
+  "interactions": {},
+  "console_errors": [
+   [
+    "error",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+   ]
+  ],
+  "console_warnings": []
+ },
+ "phone-light?design=v18": {
+  "designAttr": null,
+  "searchGone": true,
+  "mapTop": 297,
+  "mapHeight": 473,
+  "total": "76",
+  "filtered": "76곳 표시 중",
+  "rows": 76,
+  "groupHeads": [
+   "서울30곳",
+   "경기·인천11곳",
+   "부산·경남7곳",
+   "대구·경북4곳"
+  ],
+  "rowIcons": [
+   "🍰",
+   "🍰",
+   "🥐"
+  ],
+  "gfTags": [
+   "완전 GF",
+   "완전 GF",
+   "완전 GF",
+   "완전 GF"
+  ],
+  "searchBarVisible": true,
+  "legendBtnVisible": true,
+  "legendShown": "none",
+  "titleFont": "\"Gowun Batang\", \"Noto Serif KR\", serif / 700",
+  "gowunLoaded": true,
+  "pretendardLoaded": true,
+  "themeColor": "#faf6ee",
+  "bg": "#faf6ee",
+  "warm": "#9c4a22",
+  "card": "#fffdf9",
+  "theme": "light",
+  "mapMode": "google",
+  "modeBtnOn": "G구글",
+  "naverMapClass": "map-engine-hidden",
+  "naverMapVisible": false,
+  "naverError": true,
+  "leafletMaxBounds": "set",
+  "naverMaxBounds": null,
+  "tileFilter": "none",
+  "detailTitle": "오무오무 (OMUOMU)",
+  "detailBadges": [
+   "🌾 글루텐프리"
+  ],
+  "detailMeta": "광진구 군자 · 케이크",
+  "mapLinks": [
+   "N네이버지도",
+   "K카카오맵",
+   "G구글지도"
+  ],
+  "editBtn": true,
+  "firstRow": "🍰\n오무오무 (OMUOMU)\n\n광진구 군자 · 통단호박 쌀케이크\n\n완전 GF",
+  "console_errors": [
+   [
+    "error",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+   ]
+  ]
+ },
+ "compare_default_vs_param": {
+  "bg": [
+   "#faf6ee",
+   "#faf6ee"
+  ],
+  "warm": [
+   "#9c4a22",
+   "#9c4a22"
+  ],
+  "mapTop": [
+   297,
+   297
+  ],
+  "rows": [
+   76,
+   76
+  ],
+  "titleFont": [
+   "\"Gowun Batang\", \"Noto Serif KR\", serif / 700",
+   "\"Gowun Batang\", \"Noto Serif KR\", serif / 700"
+  ],
+  "total": [
+   "76",
+   "76"
+  ],
+  "mapMode": [
+   "google",
+   "google"
+  ],
+  "themeColor": [
+   "#faf6ee",
+   "#faf6ee"
+  ]
+ },
+ "shots": [
+  "shots/v18-default/local-phone-light-1-top.png",
+  "shots/v18-default/local-phone-light-2-list.png",
+  "shots/v18-default/local-phone-light-3-detail.png",
+  "shots/v18-default/local-search-gunja.png",
+  "shots/v18-default/local-area-seoul.png",
+  "shots/v18-default/local-edit-modal.png",
+  "shots/v18-default/local-toggle-dark.png",
+  "shots/v18-default/local-phone-dark-1-top.png",
+  "shots/v18-default/local-phone-dark-2-list.png",
+  "shots/v18-default/local-phone-dark-3-detail.png",
+  "shots/v18-default/local-desktop-light-1-top.png",
+  "shots/v18-default/local-desktop-light-2-list.png",
+  "shots/v18-default/local-desktop-light-3-detail.png",
+  "shots/v18-default/local-phone-light-design-param.png"
+ ]
+}

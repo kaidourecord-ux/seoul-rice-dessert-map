@@ -1,4 +1,12 @@
-# ?design=v18 미리보기 구현·검증 노트 (2026-12-11)
+# v18 디자인 노트 — 미리보기(2026-12-11 낮) → 기본 화면 승격(2026-12-11 12:5x)
+
+> **승격 완료 (2026-12-11).** 화연님이 미리보기를 보고 "v18 시안이 좋아! 이대로 기본 화면에 적용해 줘"라고 승인해,
+> 아래 v18 시안이 이제 **기본 화면**입니다. `?design=v18` 게이트(=`html[data-design="v18"]` 스코프, `.v18-only` 숨김, `const V18` 분기)는
+> 모두 걷어냈고, 스타일은 `:root` 기준 보정 규칙으로, 서체(Pretendard Variable·고운바탕 700)는 head의 정적 `<link>`로 옮겼습니다.
+> `?design=v18` 주소로 열어도 같은 화면이 나옵니다(쿼리는 무시). 서비스워커 캐시는 `rice-map-v19`.
+> 검증 기록은 `shots/v18-default/`(`live-report.json`, 스크린샷), 점검 스크립트는 `tools/verify_default.py`.
+
+아래는 승격 전(미리보기 단계) 기록입니다.
 
 - 미리보기 URL: `https://kaidourecord-ux.github.io/seoul-rice-dessert-map/?design=v18`
 - 기본 URL(`…/seoul-rice-dessert-map/`)은 **v17 그대로**. v18은 `?design=v18`이 붙을 때만 켜집니다(`html[data-design="v18"]`).
