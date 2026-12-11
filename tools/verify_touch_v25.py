@@ -65,8 +65,8 @@ STATE_JS = """() => {
     mode: Array.from(document.querySelectorAll('#mapModeSwitch .mode-btn')).filter(b => b.classList.contains('on')).map(b => b.dataset.mode)[0],
     detailText: (document.getElementById('detailBox') || {}).textContent ? document.getElementById('detailBox').textContent.trim().slice(0, 30) : '',
     popup: !!document.querySelector('.ni-card, .leaflet-popup'),
-    transform: active.style.transform || '',
-    computed: getComputedStyle(active).transform,
+    transform: (document.getElementById('mapScaleLayer') || active).style.transform || '',
+    computed: getComputedStyle(document.getElementById('mapScaleLayer') || active).transform,
     coverage: {w: er.width / vr.width, h: er.height / vr.height},
   };
 }"""
@@ -76,7 +76,7 @@ REC_START = """() => {
   window.__f = [];
   const nv = document.getElementById('naverMap');
   const lf = document.getElementById('map');
-  const el = (nv && !nv.classList.contains('map-engine-hidden')) ? nv : lf;
+  const el = document.getElementById('mapScaleLayer') || ((nv && !nv.classList.contains('map-engine-hidden')) ? nv : lf);
   window.__gel = el;
   if (window.__raf) cancelAnimationFrame(window.__raf);
   const loop = () => {

@@ -332,6 +332,13 @@
     }
 
     /* ---------- 지도 엔진 (네이버 / 구글·OSM) ---------- */
+    /* 두 손가락 확대·축소용 층 — 여기에만 transform을 걸어 지도 SDK가 컨테이너 크기를 잘못 재지 않게 합니다 */
+    .map-scale-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      transform-origin: 0 0;
+    }
     #naverMap {
       position: absolute;
       inset: 0;
@@ -1875,8 +1882,11 @@
           </div>
         </div>
         <div class="map-viewport" id="mapViewport">
-          <div id="map" role="region" aria-label="전국 쌀디저트 가게 지도 — 한 손가락으로 스크롤, 두 손가락으로 이동·확대"></div>
-          <div id="naverMap" role="region" aria-label="네이버 지도 — 한 손가락으로 스크롤, 두 손가락으로 이동·확대"></div>
+          <!-- 두 손가락 확대·축소는 이 층에 CSS transform만 걸어 GPU로 그립니다 (지도 SDK는 건드리지 않음) -->
+          <div class="map-scale-layer" id="mapScaleLayer">
+            <div id="map" role="region" aria-label="전국 쌀디저트 가게 지도 — 한 손가락으로 스크롤, 두 손가락으로 이동·확대"></div>
+            <div id="naverMap" role="region" aria-label="네이버 지도 — 한 손가락으로 스크롤, 두 손가락으로 이동·확대"></div>
+          </div>
           <div class="mode-switch" id="mapModeSwitch" role="tablist" aria-label="지도 모드 바꾸기">
             <button class="mode-btn on" type="button" role="tab" data-mode="naver" aria-selected="true" aria-label="네이버 지도"><span class="mki">N</span>네이버</button>
             <button class="mode-btn" type="button" role="tab" data-mode="google" aria-selected="false" aria-label="구글 지도"><span class="mki">G</span>구글</button>
@@ -2684,16 +2694,18 @@
       const engine = activeEngine();
       if (!engine) return false;
       const el = engineEl(engine);
+      const layer = document.getElementById("mapScaleLayer") || el;
       const f = fingerInfo(e);
       if (!el || !f) return false;
       /* 앞선 제스처의 정착 애니메이션이 남아 있으면 먼저 걷어 내고 크기를 잽니다 */
-      clearGestureTransform(el);
+      clearGestureTransform(layer);
       const box = mapBox(engine);
       if (!box) return false;
       const baseZoom = engine === "naver" ? naverMap.getZoom() : map.getZoom();
       twoFinger.active = true;
       twoFinger.owner = engine;
-      twoFinger.el = el;
+      /* 확대·축소는 이 층에만 CSS transform을 겁니다 (지도 SDK는 자기 크기를 그대로 봄) */
+      twoFinger.el = layer;
       twoFinger.box = box;
       twoFinger.startZoom = baseZoom == null ? 7 : baseZoom;
       twoFinger.engZoom = twoFinger.startZoom;
@@ -2710,10 +2722,10 @@
       twoFinger.raf = 0;
       twoFinger.pending = null;
       twoFinger.anchor = latLngAtOffset(engine, box, twoFinger.startMidX, twoFinger.startMidY);
-      /* 확대·축소를 GPU 레이어에서 그리도록 준비 (컨테이너 왼쪽 위를 기준으로 계산) */
-      el.style.transition = "none";
-      el.style.transformOrigin = "0 0";
-      el.style.willChange = "transform";
+      /* 확대·축소를 GPU 레이어에서 그리도록 준비 (층 왼쪽 위를 기준으로 계산) */
+      layer.style.transition = "none";
+      layer.style.transformOrigin = "0 0";
+      layer.style.willChange = "transform";
       return true;
     }
 
@@ -3300,8 +3312,7 @@
       if (MAP_MODES.indexOf(mode) < 0) mode = "naver";
       /* 제스처·정착 애니메이션 도중에 모드를 바꾸면 배율이 남지 않게 정리합니다 */
       if (twoFinger.active) finishTwoFinger();
-      clearGestureTransform(document.getElementById("map"));
-      clearGestureTransform(document.getElementById("naverMap"));
+      clearGestureTransform(document.getElementById("mapScaleLayer"));
       const prev = mapMode;
       const engineUp = (mode === "naver" && naverMap) || (mode !== "naver" && map);
       if (prev === mode && engineUp) {
