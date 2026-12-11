@@ -76,17 +76,18 @@ REC_START = """() => {
   window.__f = [];
   const nv = document.getElementById('naverMap');
   const lf = document.getElementById('map');
-  const el = document.getElementById('mapScaleLayer') || ((nv && !nv.classList.contains('map-engine-hidden')) ? nv : lf);
-  window.__gel = el;
+  const layer = document.getElementById('mapScaleLayer') || ((nv && !nv.classList.contains('map-engine-hidden')) ? nv : lf);
+  const eng = (nv && !nv.classList.contains('map-engine-hidden')) ? nv : lf;
+  window.__gel = layer;
   if (window.__raf) cancelAnimationFrame(window.__raf);
   const loop = () => {
     const vr = document.getElementById('mapViewport').getBoundingClientRect();
-    const er = el.getBoundingClientRect();
+    const er = layer.getBoundingClientRect();
     window.__f.push({
       t: Math.round(performance.now()),
-      tr: el.style.transform || '',
-      z: el.dataset.zoom,
-      c: el.dataset.center,
+      tr: layer.style.transform || '',
+      z: eng.dataset.zoom,
+      c: eng.dataset.center,
       cov: Math.min(er.width / vr.width, er.height / vr.height)
     });
     window.__raf = requestAnimationFrame(loop);
@@ -126,33 +127,53 @@ def scale_of(tr):
 
 
 def analyse(frames):
-    """프레임 기록 → 배율 연속성·엔진 줌 단계·화면 덮음 비율"""
-    scales, zs, covs = [], [], []
+    """프레임 기록 → 화면 배율 연속성·엔진 줌 단계·화면 덮음 비율
+
+    화면에서 실제로 보이는 배율(visual) = CSS 배율 × 2^(엔진 줌 - 시작 줌).
+    엔진 줌 단계가 바뀌어도 visual은 이어져야 합니다(2배 튀지 않아야 함).
+    """
+    seq = []          # (t, scale, engineZoom)
+    covs = []
     for f in frames:
         s = scale_of(f.get("tr"))
+        z = f.get("z")
+        try:
+            z = float(z) if z is not None else None
+        except Exception:
+            z = None
         if s is not None:
-            scales.append(s)
-        zs.append(f.get("z"))
+            seq.append((f.get("t") or 0, s, z))
         covs.append(round(f.get("cov") or 0, 4))
-    # 엔진 줌이 바뀌지 않은 이웃 프레임의 배율 변화만 모읍니다
-    cont_diffs, step_count = [], 0
-    for i in range(1, len(scales)):
-        if zs[i] != zs[i - 1]:
-            step_count += 1
+    z0 = next((z for (_, _, z) in seq if z is not None), None)
+    visuals = []
+    steps = 0
+    for i, (t, s, z) in enumerate(seq):
+        if z is not None and z0 is not None:
+            v = s * (2 ** (z - z0))
+        else:
+            v = s
+        visuals.append(v)
+        if i and z is not None and seq[i - 1][2] is not None and z != seq[i - 1][2]:
+            steps += 1
+    ratios = []
+    for i in range(1, len(visuals)):
+        dt = seq[i][0] - seq[i - 1][0]
+        a, b = visuals[i - 1], visuals[i]
+        if dt > 40 or a <= 0:
             continue
-        cont_diffs.append(round(abs(scales[i] - scales[i - 1]), 4))
-    uniq = sorted(set(round(s, 3) for s in scales))
+        ratios.append(max(b / a, a / b))
+    uniq = sorted(set(round(s, 3) for (_, s, _) in seq))
     return {
-        "frames": len(scales),
+        "frames": len(seq),
         "distinct_scales": len(uniq),
         "scale_min": uniq[0] if uniq else None,
         "scale_max": uniq[-1] if uniq else None,
-        "engine_steps": step_count,
-        "zoom_values": sorted(set(z for z in zs if z)),
-        "max_continuous_diff": max(cont_diffs) if cont_diffs else 0,
-        "mean_continuous_diff": round(sum(cont_diffs) / len(cont_diffs), 4) if cont_diffs else 0,
+        "engine_steps": steps,
+        "zoom_values": sorted(set(str(f.get("z")) for f in frames if f.get("z"))),
+        "visual_max_ratio": round(max(ratios), 4) if ratios else None,
+        "visual_mean_ratio": round(sum(ratios) / len(ratios), 4) if ratios else None,
         "min_coverage": min(covs) if covs else None,
-        "smooth_ok": bool(uniq) and len(uniq) >= 8 and (max(cont_diffs) if cont_diffs else 0) <= 0.08,
+        "smooth_ok": bool(uniq) and len(uniq) >= 8 and (max(ratios) if ratios else 0) <= 1.15,
     }
 
 
@@ -426,8 +447,8 @@ async def main():
     (OUT / f"{TAG}-v25-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     summary = {m: {
         "engine": v["engine"],
-        "pinch_in": {k: v["pinch_in"][k] for k in ("zoom_before", "zoom_after", "distinct_scales", "max_continuous_diff", "engine_steps", "min_coverage", "smooth_ok", "release_cleared")},
-        "pinch_out": {k: v["pinch_out"][k] for k in ("zoom_before", "zoom_after", "distinct_scales", "max_continuous_diff", "engine_steps", "min_coverage", "smooth_ok", "release_cleared")},
+        "pinch_in": {k: v["pinch_in"][k] for k in ("zoom_before", "zoom_after", "distinct_scales", "visual_max_ratio", "engine_steps", "min_coverage", "smooth_ok", "release_cleared")},
+        "pinch_out": {k: v["pinch_out"][k] for k in ("zoom_before", "zoom_after", "distinct_scales", "visual_max_ratio", "engine_steps", "min_coverage", "smooth_ok", "release_cleared")},
         "pan": {k: {kk: vv for kk, vv in p.items() if kk in ("moved", "direction_ok", "page_stayed", "zoom_stable", "transform_cleared", "min_coverage")} for k, p in v["two_finger_pan"].items()},
         "one_finger": v["one_finger_vertical"],
         "buttons": v["zoom_buttons"],

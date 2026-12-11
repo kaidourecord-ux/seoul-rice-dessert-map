@@ -2815,11 +2815,16 @@
       const vp = document.getElementById("mapViewport");
       if (!vp || vp.dataset.twoFingerBound === "1") return;
       vp.dataset.twoFingerBound = "1";
+      /* 두 손가락 제스처는 우리가 직접 처리하므로, 지도 SDK가 터치를 보지 못하게 막습니다.
+         (네이버 지도는 자기 방식으로 제스처를 기억했다가 손을 뗄 때 줌을 되돌립니다) */
+      let multiSeq = false;
 
       /* 두 번째 손가락이 닿는 즉시 브라우저 스크롤을 막습니다 (한 손가락은 그대로 통과) */
       vp.addEventListener("touchstart", e => {
         if (!e.touches || e.touches.length < 2) return;
         e.preventDefault();
+        e.stopPropagation();
+        multiSeq = true;
         if (!twoFinger.active) startTwoFinger(e);
       }, { passive: false, capture: true });
 
@@ -2830,6 +2835,8 @@
           return;
         }
         e.preventDefault();
+        e.stopPropagation();
+        multiSeq = true;
         if (!twoFinger.active && !startTwoFinger(e)) return;
         const f = fingerInfo(e);
         if (!f) return;
@@ -2850,10 +2857,15 @@
       }, { passive: false, capture: true });
 
       const release = e => {
-        if (!e.touches || e.touches.length < 2) finishTwoFinger();
+        if (!e.touches || e.touches.length < 2) {
+          /* 두 손가락으로 시작한 터치의 끝도 SDK에 알리지 않습니다 */
+          if (multiSeq) e.stopPropagation();
+          if (twoFinger.active) finishTwoFinger();
+          if (!e.touches || e.touches.length === 0) multiSeq = false;
+        }
       };
-      vp.addEventListener("touchend", release, { passive: true, capture: true });
-      vp.addEventListener("touchcancel", release, { passive: true, capture: true });
+      vp.addEventListener("touchend", release, { passive: false, capture: true });
+      vp.addEventListener("touchcancel", release, { passive: false, capture: true });
     }
 
     /* 지도 중심 한계 — 화면 절반 크기만큼 넓혀 두면 중심이 국내 범위(KR_BOX) 안에서 움직입니다 */
