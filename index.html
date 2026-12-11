@@ -2486,7 +2486,7 @@
         maxZoom: 19,
         zoomControl: false,
         attributionControl: true,
-        zoomSnap: 0.5,
+        zoomSnap: 0.1,
         zoomDelta: 1,
         /* 확대·이동은 bindTwoFingerGestures가 두 손가락만 받아 직접 처리 (한 손가락은 페이지 스크롤) */
         touchZoom: false,
@@ -2525,13 +2525,14 @@
        · 두 손가락: 브라우저 스크롤·전체 확대를 막고(preventDefault),
                    ① 손가락 중간점이 움직인 (dx, dy)만큼 지도를 그 자리에서 이동(pan)
                    ② 두 손가락 사이 거리 변화만큼 확대·축소(pinch)를 같은 제스처에서 함께 처리
+       · 부드러움(v24): 줌은 단계 반올림 없이 연속값을 쓰고, 손가락 이벤트마다가 아니라
+                       requestAnimationFrame으로 프레임당 한 번만 지도에 반영한다.
+                       네이버 지도는 정수 줌만 받으므로 목표값을 반올림해 한 번만 setZoom 한다.
        ========================================================= */
     /* 지도 중심이 머무는 국내 범위 (두 손가락 이동으로 나라 밖으로 나가지 않게) */
     const KR_BOX = { minLat: 33.0, maxLat: 38.9, minLng: 124.5, maxLng: 131.0 };
     function clampLat(v) { return Math.max(KR_BOX.minLat, Math.min(KR_BOX.maxLat, v)); }
     function clampLng(v) { return Math.max(KR_BOX.minLng, Math.min(KR_BOX.maxLng, v)); }
-    /* 네이버 지도 줌이 소수 단위를 받아 주는지 (처음 한 번 확인) */
-    let naverZoomFraction = null;
     const twoFinger = {
       active: false,
       owner: null,        // "naver" | "leaflet"
@@ -2539,7 +2540,9 @@
       startZoom: 0,
       startDist: 1,
       anchor: null,
-      scrollY: 0
+      scrollY: 0,
+      raf: 0,             // 예약된 requestAnimationFrame id (0 = 없음)
+      pending: null       // 다음 프레임에 반영할 마지막 손가락 위치·줌
     };
 
     /* 지금 화면에 떠 있는 지도 엔진 */
@@ -2614,10 +2617,9 @@
       if (!anchor) return;
       try {
         if (engine === "naver" && naverMap) {
-          if (Math.abs(naverMap.getZoom() - zoom) > 0.01) {
-            naverMap.setZoom(zoom);
-            if (naverZoomFraction == null) naverZoomFraction = Math.abs(naverMap.getZoom() - zoom) < 0.2;
-          }
+          /* 네이버 지도는 정수 줌만 받으므로 목표값을 반올림해 한 번만 적용 */
+          const targetZoom = Math.max(6, Math.min(19, Math.round(zoom)));
+          if (naverMap.getZoom() !== targetZoom) naverMap.setZoom(targetZoom);
           const proj = naverMap.getProjection();
           const aOff = proj.fromCoordToOffset(anchor);
           const target = new naver.maps.Point(aOff.x - (x - box.cx), aOff.y - (y - box.cy));
@@ -2658,6 +2660,8 @@
       twoFinger.owner = null;
       twoFinger.box = null;
       twoFinger.anchor = null;
+      twoFinger.pending = null;
+      if (twoFinger.raf) { cancelAnimationFrame(twoFinger.raf); twoFinger.raf = 0; }
     }
 
     function bindTwoFingerGestures() {
@@ -2686,12 +2690,21 @@
         const isNaver = twoFinger.owner === "naver";
         const min = isNaver ? 6 : 5;
         const max = 19;
-        const step = isNaver ? (naverZoomFraction === false ? 1 : 0.25) : 0.5;
-        const zoom = Math.max(min, Math.min(max, Math.round(raw / step) * step));
-        gestureApply(twoFinger.owner, twoFinger.box, twoFinger.anchor, f.x, f.y, zoom);
-        /* 두 손가락으로 조작하는 동안 페이지가 같이 스크롤되지 않게 위치 고정 */
-        if (Math.abs((window.scrollY || 0) - twoFinger.scrollY) > 1) {
-          window.scrollTo(0, twoFinger.scrollY);
+        /* 단계 반올림 없이 연속값 그대로 (부드러운 확대·축소) */
+        const zoom = Math.max(min, Math.min(max, raw));
+        /* 손가락 이벤트는 초당 수십 번 오므로 마지막 값만 저장해 두고, 프레임당 한 번만 반영 */
+        twoFinger.pending = { x: f.x, y: f.y, zoom: zoom };
+        if (!twoFinger.raf) {
+          twoFinger.raf = requestAnimationFrame(() => {
+            twoFinger.raf = 0;
+            const p = twoFinger.pending;
+            if (!p || !twoFinger.active) return;
+            gestureApply(twoFinger.owner, twoFinger.box, twoFinger.anchor, p.x, p.y, p.zoom);
+            /* 두 손가락으로 조작하는 동안 페이지가 같이 스크롤되지 않게 위치 고정 */
+            if (Math.abs((window.scrollY || 0) - twoFinger.scrollY) > 1) {
+              window.scrollTo(0, twoFinger.scrollY);
+            }
+          });
         }
       }, { passive: false, capture: true });
 
