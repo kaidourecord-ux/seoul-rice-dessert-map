@@ -2495,10 +2495,11 @@
         worldCopyJump: true
       });
       applyTiles();
-      /* 첫 화면이 국내 범위를 벗어나지 않게 고정 */
+      /* 첫 화면이 국내 범위를 벗어나지 않게 고정 (화면 절반만큼 넓혀 두어 중심은 국내 범위 안에서 자유럽게 이동) */
       try {
         map.options.maxBoundsViscosity = 0.6;
-        map.setMaxBounds(L.latLngBounds([[33.0, 124.5], [38.9, 131.0]]));
+        updateLeafletBounds();
+        map.on("zoomend", updateLeafletBounds);
       } catch (e) {}
       clusterGroup = createClusterGroup();
       map.addLayer(clusterGroup);
@@ -2514,7 +2515,7 @@
       else if (mq.addListener) mq.addListener(applyTheme);
       bindMapButtons();
       hintTimer = setTimeout(hideMapHint, 6000);
-      setTimeout(() => map && map.invalidateSize(), 120);
+      setTimeout(() => { if (map) { map.invalidateSize(); updateLeafletBounds(); } }, 120);
     }
 
     /* =========================================================
@@ -2525,7 +2526,10 @@
                    ① 손가락 중간점이 움직인 (dx, dy)만큼 지도를 그 자리에서 이동(pan)
                    ② 두 손가락 사이 거리 변화만큼 확대·축소(pinch)를 같은 제스처에서 함께 처리
        ========================================================= */
-    const MAP_KR_BOUNDS = { minLat: 32.3, maxLat: 39.6, minLng: 123.3, maxLng: 132.2 };
+    /* 지도 중심이 머무는 국내 범위 (두 손가락 이동으로 나라 밖으로 나가지 않게) */
+    const KR_BOX = { minLat: 33.0, maxLat: 38.9, minLng: 124.5, maxLng: 131.0 };
+    function clampLat(v) { return Math.max(KR_BOX.minLat, Math.min(KR_BOX.maxLat, v)); }
+    function clampLng(v) { return Math.max(KR_BOX.minLng, Math.min(KR_BOX.maxLng, v)); }
     /* 네이버 지도 줌이 소수 단위를 받아 주는지 (처음 한 번 확인) */
     let naverZoomFraction = null;
     const twoFinger = {
@@ -2596,8 +2600,8 @@
         }
       } catch (err) { return; }
       if (lat == null) return;
-      mapView.lat = Math.max(MAP_KR_BOUNDS.minLat, Math.min(MAP_KR_BOUNDS.maxLat, lat));
-      mapView.lng = Math.max(MAP_KR_BOUNDS.minLng, Math.min(MAP_KR_BOUNDS.maxLng, lng));
+      mapView.lat = clampLat(lat);
+      mapView.lng = clampLng(lng);
       if (engine !== "naver") mapView.zoom = z;
       if (el) {
         el.dataset.center = mapView.lat.toFixed(5) + "," + mapView.lng.toFixed(5);
@@ -2617,7 +2621,8 @@
           const proj = naverMap.getProjection();
           const aOff = proj.fromCoordToOffset(anchor);
           const target = new naver.maps.Point(aOff.x - (x - box.cx), aOff.y - (y - box.cy));
-          naverMap.setCenter(proj.fromOffsetToCoord(target));
+          const ll = proj.fromOffsetToCoord(target);
+          naverMap.setCenter(new naver.maps.LatLng(clampLat(ll.lat()), clampLng(ll.lng())));
           markView(engine);
           return;
         }
@@ -2626,7 +2631,7 @@
           const p = map.project(anchor, zoom);
           const center = map.unproject(
             p.add([size.x / 2 - (x - box.left), size.y / 2 - (y - box.top)]), zoom);
-          map.setView(center, zoom, { animate: false, reset: false });
+          map.setView([clampLat(center.lat), clampLng(center.lng)], zoom, { animate: false, reset: false });
           markView(engine);
         }
       } catch (err) {}
@@ -2695,6 +2700,24 @@
       };
       vp.addEventListener("touchend", release, { passive: true, capture: true });
       vp.addEventListener("touchcancel", release, { passive: true, capture: true });
+    }
+
+    /* 지도 중심 한계 — 화면 절반 크기만큼 넓혀 두면 중심이 국내 범위(KR_BOX) 안에서 움직입니다 */
+    function updateLeafletBounds() {
+      if (!map) return;
+      try {
+        const z = map.getZoom();
+        const size = map.getSize();
+        if (!size || size.x < 10 || size.y < 10) return;
+        const p = map.project(L.latLng(36.1, 127.8), z);
+        const nw = map.unproject(p.subtract([size.x / 2, size.y / 2]), z);
+        const se = map.unproject(p.add([size.x / 2, size.y / 2]), z);
+        const dLat = Math.abs(nw.lat - se.lat) / 2;
+        const dLng = Math.abs(se.lng - nw.lng) / 2;
+        map.setMaxBounds(L.latLngBounds(
+          [KR_BOX.minLat - dLat, KR_BOX.minLng - dLng],
+          [KR_BOX.maxLat + dLat, KR_BOX.maxLng + dLng]));
+      } catch (e) {}
     }
 
     function tileSource() {
