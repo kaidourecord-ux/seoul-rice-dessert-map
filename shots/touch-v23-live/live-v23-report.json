@@ -1,0 +1,422 @@
+{
+  "tag": "live",
+  "url": "https://kaidourecord-ux.github.io/seoul-rice-dessert-map/",
+  "modes": {
+    "naver": {
+      "mode": "naver",
+      "engine": "naver",
+      "active_mode": "naver",
+      "touch_action": "pan-y",
+      "one_finger_vertical": {
+        "scrollY_before": 0,
+        "scrollY_after": 247,
+        "page_scrolled": true,
+        "lat_before": 35.69048,
+        "lat_after": 35.69048,
+        "lng_before": 127.79691,
+        "lng_after": 127.79691,
+        "center_unchanged": true
+      },
+      "one_finger_horizontal": {
+        "lat_same": true,
+        "lng_same": true
+      },
+      "two_finger_pan": {
+        "right": {
+          "before": [
+            35.69048,
+            127.79691
+          ],
+          "after": [
+            35.69048,
+            125.1602
+          ],
+          "delta_axis": -2.63671,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "scrollY_before": 0,
+          "scrollY_after": 0,
+          "page_stayed": true
+        },
+        "left": {
+          "before": [
+            35.69048,
+            125.1602
+          ],
+          "after": [
+            35.69048,
+            127.79691
+          ],
+          "delta_axis": 2.63671,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "scrollY_before": 0,
+          "scrollY_after": 0,
+          "page_stayed": true
+        },
+        "down": {
+          "before": [
+            35.69048,
+            127.79691
+          ],
+          "after": [
+            37.62918,
+            127.79691
+          ],
+          "delta_axis": 1.9387,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "scrollY_before": 0,
+          "scrollY_after": 0,
+          "page_stayed": true
+        },
+        "up": {
+          "before": [
+            37.62918,
+            127.79691
+          ],
+          "after": [
+            35.69048,
+            127.79691
+          ],
+          "delta_axis": -1.9387,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "scrollY_before": 0,
+          "scrollY_after": 0,
+          "page_stayed": true
+        }
+      },
+      "pinch": {
+        "zoom_before": "6",
+        "zoom_after_out": "7",
+        "zoom_after_in": "6",
+        "zoom_in_ok": true,
+        "zoom_out_ok": true
+      },
+      "sequential_two_finger": {
+        "before": [
+          35.69048,
+          127.79691
+        ],
+        "after": [
+          35.69048,
+          125.37992
+        ],
+        "lng_delta": -2.41699,
+        "moved": true,
+        "scrollY_before": 0,
+        "scrollY_after": 0,
+        "page_stayed": true
+      },
+      "scroll_after_gesture": {
+        "scrollY": 247,
+        "page_scrolled": true,
+        "center_unchanged": true
+      },
+      "zoom_buttons": {
+        "before": "6",
+        "after_plus": "7",
+        "after_minus": "6",
+        "plus_changed": true,
+        "minus_changed": true
+      },
+      "pin_tap": {
+        "found": true,
+        "kind": ".shop-pin",
+        "x": 135,
+        "y": 684,
+        "popup": false,
+        "detail": true,
+        "detailText": "오무오무 (OMUOMU)\n        🌾 글루텐프리"
+      }
+    },
+    "google": {
+      "mode": "google",
+      "engine": "leaflet",
+      "active_mode": "google",
+      "touch_action": "pan-y",
+      "one_finger_vertical": {
+        "scrollY_before": 0,
+        "scrollY_after": 250,
+        "page_scrolled": true,
+        "lat_before": 33.47956,
+        "lat_after": 33.47956,
+        "lng_before": 126.54053,
+        "lng_after": 126.54053,
+        "center_unchanged": true
+      },
+      "one_finger_horizontal": {
+        "lat_same": true,
+        "lng_same": true
+      },
+      "two_finger_pan": {
+        "right": {
+          "before": [
+            33.47956,
+            126.54053
+          ],
+          "after": [
+            33.47956,
+            125.88135
+          ],
+          "delta_axis": -0.65918,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "scrollY_before": 0,
+          "scrollY_after": 0,
+          "page_stayed": true
+        },
+        "left": {
+          "before": [
+            33.47956,
+            125.88135
+          ],
+          "after": [
+            33.47956,
+            126.54053
+          ],
+          "delta_axis": 0.65918,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "scrollY_before": 0,
+          "scrollY_after": 0,
+          "page_stayed": true
+        },
+        "down": {
+          "before": [
+            33.47956,
+            126.54053
+          ],
+          "after": [
+            33.98209,
+            126.54053
+          ],
+          "delta_axis": 0.50253,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "scrollY_before": 0,
+          "scrollY_after": 0,
+          "page_stayed": true
+        },
+        "up": {
+          "before": [
+            33.98209,
+            126.54053
+          ],
+          "after": [
+            33.47956,
+            126.54053
+          ],
+          "delta_axis": -0.50253,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "scrollY_before": 0,
+          "scrollY_after": 0,
+          "page_stayed": true
+        }
+      },
+      "pinch": {
+        "zoom_before": "8",
+        "zoom_after_out": "9",
+        "zoom_after_in": "7",
+        "zoom_in_ok": true,
+        "zoom_out_ok": true
+      },
+      "sequential_two_finger": {
+        "before": [
+          33.48185,
+          126.54053
+        ],
+        "after": [
+          33.48185,
+          125.33203
+        ],
+        "lng_delta": -1.2085,
+        "moved": true,
+        "scrollY_before": 0,
+        "scrollY_after": 0,
+        "page_stayed": true
+      },
+      "scroll_after_gesture": {
+        "scrollY": 248,
+        "page_scrolled": true,
+        "center_unchanged": true
+      },
+      "zoom_buttons": {
+        "before": "7",
+        "after_plus": "8",
+        "after_minus": "7",
+        "plus_changed": true,
+        "minus_changed": true
+      },
+      "pin_tap": {
+        "found": true,
+        "kind": ".leaflet-marker-icon",
+        "x": 272,
+        "y": 606,
+        "popup": false,
+        "detail": true,
+        "detailText": "오무오무 (OMUOMU)\n        🌾 글루텐프리"
+      }
+    },
+    "osm": {
+      "mode": "osm",
+      "engine": "leaflet",
+      "active_mode": "osm",
+      "touch_action": "pan-y",
+      "one_finger_vertical": {
+        "scrollY_before": 0,
+        "scrollY_after": 246,
+        "page_scrolled": true,
+        "lat_before": 33.8224,
+        "lat_after": 33.8224,
+        "lng_before": 126.54235,
+        "lng_after": 126.54235,
+        "center_unchanged": true
+      },
+      "one_finger_horizontal": {
+        "lat_same": true,
+        "lng_same": true
+      },
+      "two_finger_pan": {
+        "right": {
+          "before": [
+            33.8224,
+            126.54235
+          ],
+          "after": [
+            33.82251,
+            125.88135
+          ],
+          "delta_axis": -0.661,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.00011,
+          "other_stable": true,
+          "scrollY_before": 0,
+          "scrollY_after": 0,
+          "page_stayed": true
+        },
+        "left": {
+          "before": [
+            33.82251,
+            125.88135
+          ],
+          "after": [
+            33.8224,
+            126.54235
+          ],
+          "delta_axis": 0.661,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": -0.00011,
+          "other_stable": true,
+          "scrollY_before": 0,
+          "scrollY_after": 0,
+          "page_stayed": true
+        },
+        "down": {
+          "before": [
+            33.8224,
+            126.54235
+          ],
+          "after": [
+            34.31849,
+            126.54053
+          ],
+          "delta_axis": 0.49609,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": -0.00182,
+          "other_stable": true,
+          "scrollY_before": 0,
+          "scrollY_after": 0,
+          "page_stayed": true
+        },
+        "up": {
+          "before": [
+            34.31849,
+            126.54053
+          ],
+          "after": [
+            33.8224,
+            126.54235
+          ],
+          "delta_axis": -0.49609,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.00182,
+          "other_stable": true,
+          "scrollY_before": 0,
+          "scrollY_after": 0,
+          "page_stayed": true
+        }
+      },
+      "pinch": {
+        "zoom_before": "8",
+        "zoom_after_out": "9",
+        "zoom_after_in": "7",
+        "zoom_in_ok": true,
+        "zoom_out_ok": true
+      },
+      "sequential_two_finger": {
+        "before": [
+          33.82237,
+          126.54053
+        ],
+        "after": [
+          33.82023,
+          125.33203
+        ],
+        "lng_delta": -1.2085,
+        "moved": true,
+        "scrollY_before": 0,
+        "scrollY_after": 0,
+        "page_stayed": true
+      },
+      "scroll_after_gesture": {
+        "scrollY": 244,
+        "page_scrolled": true,
+        "center_unchanged": true
+      },
+      "zoom_buttons": {
+        "before": "7",
+        "after_plus": "8",
+        "after_minus": "7",
+        "plus_changed": true,
+        "minus_changed": true
+      },
+      "pin_tap": {
+        "found": true,
+        "kind": ".leaflet-marker-icon",
+        "x": 272,
+        "y": 606,
+        "popup": false,
+        "detail": true,
+        "detailText": "오무오무 (OMUOMU)\n        🌾 글루텐프리"
+      }
+    }
+  },
+  "notes": [],
+  "cache": "rice-map-v23",
+  "overflow_x": false,
+  "console_errors": [],
+  "console_error_count": 0
+}

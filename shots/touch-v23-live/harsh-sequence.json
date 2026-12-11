@@ -1,0 +1,59 @@
+{
+  "naver": {
+    "before": {
+      "scrollY": 0,
+      "lat": null,
+      "lng": null,
+      "zoom": null
+    },
+    "after_scroll_start": {
+      "scrollY": 45,
+      "lat": null,
+      "lng": null,
+      "zoom": null
+    },
+    "during_two_finger": {
+      "scrollY": 45,
+      "lat": 35.69048,
+      "lng": 127.68705,
+      "zoom": "6"
+    },
+    "after_release": {
+      "scrollY": 45,
+      "lat": 35.69048,
+      "lng": 127.68705,
+      "zoom": "6"
+    },
+    "map_moved": true,
+    "page_frozen_during_gesture": true
+  },
+  "google": {
+    "before": {
+      "scrollY": 0,
+      "lat": 35.68407,
+      "lng": 127.68311,
+      "zoom": "6"
+    },
+    "after_scroll_start": {
+      "scrollY": 45,
+      "lat": 35.68407,
+      "lng": 127.68311,
+      "zoom": "6"
+    },
+    "during_two_finger": {
+      "scrollY": 45,
+      "lat": 35.68407,
+      "lng": 126.36475,
+      "zoom": "6"
+    },
+    "after_release": {
+      "scrollY": 45,
+      "lat": 35.68407,
+      "lng": 126.36475,
+      "zoom": "6"
+    },
+    "map_moved": true,
+    "page_frozen_during_gesture": true
+  },
+  "pageerrors": []
+}

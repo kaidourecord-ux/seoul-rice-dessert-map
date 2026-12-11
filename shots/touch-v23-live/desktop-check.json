@@ -1,0 +1,45 @@
+{
+  "naver": {
+    "engine": "naver",
+    "mouse_drag_moved": true,
+    "before": [
+      null,
+      null
+    ],
+    "after": [
+      34.4023,
+      130.43363
+    ],
+    "zoom_plus": [
+      "6",
+      "7"
+    ],
+    "zoom_minus": [
+      "7",
+      "6"
+    ],
+    "fit_zoom": "6"
+  },
+  "google": {
+    "engine": "leaflet",
+    "mouse_drag_moved": true,
+    "before": [
+      35.69299,
+      127.79297
+    ],
+    "after": [
+      34.39784,
+      130.42998
+    ],
+    "zoom_plus": [
+      "6",
+      "7"
+    ],
+    "zoom_minus": [
+      "7",
+      "6"
+    ],
+    "fit_zoom": "6.5"
+  },
+  "pageerrors": []
+}
