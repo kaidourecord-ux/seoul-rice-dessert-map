@@ -2488,8 +2488,8 @@
         attributionControl: true,
         zoomSnap: 0.5,
         zoomDelta: 1,
-        touchZoom: true,
-        /* 한 손가락 드래그로는 지도가 움직이지 않게 합니다(두 손가락일 때만 켬). 마우스는 그대로 이동 */
+        /* 확대·이동은 bindTwoFingerGestures가 두 손가락만 받아 직접 처리 (한 손가락은 페이지 스크롤) */
+        touchZoom: false,
         dragging: !HAS_TOUCH,
         tap: true,
         worldCopyJump: true
@@ -2513,26 +2513,188 @@
       if (mq.addEventListener) mq.addEventListener("change", applyTheme);
       else if (mq.addListener) mq.addListener(applyTheme);
       bindMapButtons();
-      bindLeafletTwoFingerDrag();
       hintTimer = setTimeout(hideMapHint, 6000);
       setTimeout(() => map && map.invalidateSize(), 120);
     }
 
-    /* 두 손가락일 때만 지도 드래그를 허용합니다(한 손가락은 항상 페이지 스크롤).
-       두 손가락 이동·확대 자체는 Leaflet의 touchZoom이 처리합니다. */
-    function bindLeafletTwoFingerDrag() {
-      const el = document.getElementById("map");
-      if (!el || el.dataset.twoFingerBound === "1") return;
-      el.dataset.twoFingerBound = "1";
-      el.addEventListener("touchstart", e => {
-        if (map && e.touches && e.touches.length >= 2 && !map.dragging.enabled()) map.dragging.enable();
-      }, { passive: true, capture: true });
-      const release = e => {
-        if (!map) return;
-        if (!e.touches || e.touches.length < 2) map.dragging.disable();
+    /* =========================================================
+       두 손가락 지도 이동·확대 (네이버·구글·기본 3모드 공통, 직접 처리)
+       ---------------------------------------------------------
+       · 한 손가락: 아무것도 막지 않아 브라우저 기본 세로 스크롤이 그대로 동작 (지도는 그대로)
+       · 두 손가락: 브라우저 스크롤·전체 확대를 막고(preventDefault),
+                   ① 손가락 중간점이 움직인 (dx, dy)만큼 지도를 그 자리에서 이동(pan)
+                   ② 두 손가락 사이 거리 변화만큼 확대·축소(pinch)를 같은 제스처에서 함께 처리
+       ========================================================= */
+    const MAP_KR_BOUNDS = { minLat: 32.3, maxLat: 39.6, minLng: 123.3, maxLng: 132.2 };
+    /* 네이버 지도 줌이 소수 단위를 받아 주는지 (처음 한 번 확인) */
+    let naverZoomFraction = null;
+    const twoFinger = {
+      active: false,
+      owner: null,        // "naver" | "leaflet"
+      box: null,
+      startZoom: 0,
+      startDist: 1,
+      anchor: null,
+      scrollY: 0
+    };
+
+    /* 지금 화면에 떠 있는 지도 엔진 */
+    function activeEngine() {
+      if (mapMode === "naver" && naverMap) return "naver";
+      if (map) return "leaflet";
+      return null;
+    }
+
+    function mapBox(engine) {
+      const el = document.getElementById(engine === "naver" ? "naverMap" : "map");
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return null;
+      return {
+        left: r.left, top: r.top, w: r.width, h: r.height,
+        cx: r.left + r.width / 2, cy: r.top + r.height / 2
       };
-      el.addEventListener("touchend", release, { passive: true, capture: true });
-      el.addEventListener("touchcancel", release, { passive: true, capture: true });
+    }
+
+    /* 화면에 닿은 두 손가락의 중간점과 사이 거리 */
+    function fingerInfo(e) {
+      const t = e.touches;
+      if (!t || t.length < 2) return null;
+      const a = t[0], b = t[1];
+      return {
+        x: (a.clientX + b.clientX) / 2,
+        y: (a.clientY + b.clientY) / 2,
+        dist: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY))
+      };
+    }
+
+    /* 제스처를 시작한 순간 중간점 아래에 있던 지도 좌표 (이 점을 손가락 중간점에 계속 붙여 둠) */
+    function gestureAnchor(engine, box, x, y) {
+      try {
+        if (engine === "naver") {
+          const proj = naverMap.getProjection();
+          const cOff = proj.fromCoordToOffset(naverMap.getCenter());
+          return proj.fromOffsetToCoord(new naver.maps.Point(cOff.x + (x - box.cx), cOff.y + (y - box.cy)));
+        }
+        return map.containerPointToLatLng([x - box.left, y - box.top]);
+      } catch (err) {
+        return null;
+      }
+    }
+
+    /* 지도 중심 표시(검증·상태 저장용) */
+    function markView(engine) {
+      const el = document.getElementById(engine === "naver" ? "naverMap" : "map");
+      let lat = null, lng = null, z = null;
+      try {
+        if (engine === "naver" && naverMap) {
+          const c = naverMap.getCenter();
+          lat = c.lat(); lng = c.lng(); z = naverMap.getZoom();
+        } else if (map) {
+          const c = map.getCenter();
+          lat = c.lat; lng = c.lng; z = map.getZoom();
+        }
+      } catch (err) { return; }
+      if (lat == null) return;
+      mapView.lat = Math.max(MAP_KR_BOUNDS.minLat, Math.min(MAP_KR_BOUNDS.maxLat, lat));
+      mapView.lng = Math.max(MAP_KR_BOUNDS.minLng, Math.min(MAP_KR_BOUNDS.maxLng, lng));
+      if (engine !== "naver") mapView.zoom = z;
+      if (el) {
+        el.dataset.center = mapView.lat.toFixed(5) + "," + mapView.lng.toFixed(5);
+        el.dataset.zoom = String(z);
+      }
+    }
+
+    /* 중간점(x, y) 아래에 anchor가 오도록 중심을 옮기고, 줌을 맞춥니다 */
+    function gestureApply(engine, box, anchor, x, y, zoom) {
+      if (!anchor) return;
+      try {
+        if (engine === "naver" && naverMap) {
+          if (Math.abs(naverMap.getZoom() - zoom) > 0.01) {
+            naverMap.setZoom(zoom);
+            if (naverZoomFraction == null) naverZoomFraction = Math.abs(naverMap.getZoom() - zoom) < 0.2;
+          }
+          const proj = naverMap.getProjection();
+          const aOff = proj.fromCoordToOffset(anchor);
+          const target = new naver.maps.Point(aOff.x - (x - box.cx), aOff.y - (y - box.cy));
+          naverMap.setCenter(proj.fromOffsetToCoord(target));
+          markView(engine);
+          return;
+        }
+        if (map) {
+          const size = map.getSize();
+          const p = map.project(anchor, zoom);
+          const center = map.unproject(
+            p.add([size.x / 2 - (x - box.left), size.y / 2 - (y - box.top)]), zoom);
+          map.setView(center, zoom, { animate: false, reset: false });
+          markView(engine);
+        }
+      } catch (err) {}
+    }
+
+    function startTwoFinger(e) {
+      const engine = activeEngine();
+      if (!engine) return false;
+      const box = mapBox(engine);
+      const f = fingerInfo(e);
+      if (!box || !f) return false;
+      twoFinger.active = true;
+      twoFinger.owner = engine;
+      twoFinger.box = box;
+      twoFinger.startDist = f.dist;
+      twoFinger.startZoom = engine === "naver" ? naverMap.getZoom() : map.getZoom();
+      twoFinger.scrollY = window.scrollY || 0;
+      twoFinger.anchor = gestureAnchor(engine, box, f.x, f.y);
+      return true;
+    }
+
+    function endTwoFinger() {
+      twoFinger.active = false;
+      twoFinger.owner = null;
+      twoFinger.box = null;
+      twoFinger.anchor = null;
+    }
+
+    function bindTwoFingerGestures() {
+      const vp = document.getElementById("mapViewport");
+      if (!vp || vp.dataset.twoFingerBound === "1") return;
+      vp.dataset.twoFingerBound = "1";
+
+      /* 두 번째 손가락이 닿는 즉시 브라우저 스크롤을 막습니다 (한 손가락은 그대로 통과) */
+      vp.addEventListener("touchstart", e => {
+        if (!e.touches || e.touches.length < 2) return;
+        e.preventDefault();
+        startTwoFinger(e);
+      }, { passive: false, capture: true });
+
+      vp.addEventListener("touchmove", e => {
+        if (!e.touches || e.touches.length < 2) {
+          if (twoFinger.active) endTwoFinger();   // 손가락이 하나만 남으면 바로 해제 → 다음 한 손가락은 페이지 스크롤
+          return;                                  // 한 손가락은 브라우저 기본 세로 스크롤에 맡김
+        }
+        e.preventDefault();
+        if (!twoFinger.active && !startTwoFinger(e)) return;
+        const f = fingerInfo(e);
+        if (!f) return;
+        const scale = f.dist / twoFinger.startDist;
+        const raw = twoFinger.startZoom + Math.log2(scale);
+        const isNaver = twoFinger.owner === "naver";
+        const min = isNaver ? 6 : 5;
+        const max = 19;
+        const step = isNaver ? (naverZoomFraction === false ? 1 : 0.25) : 0.5;
+        const zoom = Math.max(min, Math.min(max, Math.round(raw / step) * step));
+        gestureApply(twoFinger.owner, twoFinger.box, twoFinger.anchor, f.x, f.y, zoom);
+        /* 두 손가락으로 조작하는 동안 페이지가 같이 스크롤되지 않게 위치 고정 */
+        if (Math.abs((window.scrollY || 0) - twoFinger.scrollY) > 1) {
+          window.scrollTo(0, twoFinger.scrollY);
+        }
+      }, { passive: false, capture: true });
+
+      const release = e => {
+        if (!e.touches || e.touches.length < 2) endTwoFinger();
+      };
+      vp.addEventListener("touchend", release, { passive: true, capture: true });
+      vp.addEventListener("touchcancel", release, { passive: true, capture: true });
     }
 
     function tileSource() {
@@ -2874,9 +3036,9 @@
           mapDataControl: false,
           logoControl: true,
           logoControlOptions: { position: naver.maps.Position.BOTTOM_LEFT },
-          /* 한 손가락은 페이지 스크롤, 지도 이동은 두 손가락일 때만 (bindNaverTwoFingerDrag) */
+          /* 한 손가락은 페이지 스크롤, 지도 이동·확대는 두 손가락일 때만 (bindTwoFingerGestures가 직접 처리) */
           draggable: !HAS_TOUCH,
-          pinchZoom: true,
+          pinchZoom: false,
           scrollWheel: true,
           keyboardShortcuts: false
         });
@@ -2886,7 +3048,6 @@
         return false;
       }
       naver.maps.Event.addListener(naverMap, "idle", onNaverIdle);
-      bindNaverTwoFingerDrag();
       syncNaverZoomOffset();
       applyNaverTheme();
       /* 첫 화면이 국내 범위를 벗어나지 않게 고정 (지원하지 않는 버전이면 그냥 넘어감) */
@@ -2917,26 +3078,6 @@
         el.dataset.center = mapView.lat.toFixed(5) + "," + mapView.lng.toFixed(5);
         el.dataset.zoom = String(mapView.zoom);
       }
-    }
-
-    /* 두 손가락일 때만 네이버 지도 이동 (한 손가락은 페이지 스크롤) */
-    function setNaverDraggable(on) {
-      if (!naverMap) return;
-      try { naverMap.setOptions({ draggable: on }); } catch (e) {}
-    }
-
-    function bindNaverTwoFingerDrag() {
-      const el = document.getElementById("naverMap");
-      if (!el || el.dataset.twoFingerBound === "1") return;
-      el.dataset.twoFingerBound = "1";
-      el.addEventListener("touchstart", e => {
-        if (e.touches && e.touches.length >= 2) setNaverDraggable(true);
-      }, { passive: true, capture: true });
-      const release = e => {
-        if (!e.touches || e.touches.length < 2) setNaverDraggable(false);
-      };
-      el.addEventListener("touchend", release, { passive: true, capture: true });
-      el.addEventListener("touchcancel", release, { passive: true, capture: true });
     }
 
     function captureView() {
@@ -3852,6 +3993,7 @@
       }
       buildModeSwitch();
       bindMapButtons();
+      bindTwoFingerGestures();
       hintTimer = setTimeout(hideMapHint, 6000);
       const mq = window.matchMedia("(prefers-color-scheme: dark)");
       if (mq.addEventListener) mq.addEventListener("change", applyTheme);
