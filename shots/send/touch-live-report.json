@@ -1,0 +1,151 @@
+{
+  "tag": "live",
+  "url": "https://kaidourecord-ux.github.io/seoul-rice-dessert-map/",
+  "modes": {
+    "naver": {
+      "mode": "naver",
+      "engine": "naver",
+      "touch_action": "pan-y",
+      "center_before": "35.69048,127.79691",
+      "zoom_before": "6",
+      "scrollY_before": 0,
+      "one_finger": {
+        "scrollY_after": 250,
+        "page_scrolled": true,
+        "center_after": "35.69048,127.79691",
+        "center_moved": false,
+        "zoom_after": "6"
+      },
+      "one_finger_horizontal": {
+        "center_after": "35.69048,127.79691",
+        "center_moved": false
+      },
+      "pinch": {
+        "zoom_before": "6",
+        "zoom_after": "7",
+        "zoom_changed": true
+      },
+      "two_finger_drag": {
+        "center_before": "35.74631,127.79691",
+        "center_after": "36.18923,127.79691",
+        "center_moved": true
+      },
+      "zoom_buttons": {
+        "before": "6",
+        "after_plus": "7",
+        "after_minus": "6",
+        "plus_changed": true,
+        "minus_changed": true
+      },
+      "pin_tap": {
+        "found": true,
+        "kind": ".shop-pin",
+        "x": 248,
+        "y": 623,
+        "popup": false,
+        "detailText": "오무오무 (OMUOMU)\n        🌾 글루텐프리\n        광"
+      },
+      "active_mode": "naver"
+    },
+    "google": {
+      "mode": "google",
+      "engine": "leaflet",
+      "touch_action": "pan-y",
+      "center_before": "35.18503,129.08936",
+      "zoom_before": "8",
+      "scrollY_before": 0,
+      "one_finger": {
+        "scrollY_after": 248,
+        "page_scrolled": true,
+        "center_after": "35.18503,129.08936",
+        "center_moved": false,
+        "zoom_after": "8"
+      },
+      "one_finger_horizontal": {
+        "center_after": "35.18503,129.08936",
+        "center_moved": false
+      },
+      "pinch": {
+        "zoom_before": "8",
+        "zoom_after": "8.5",
+        "zoom_changed": true
+      },
+      "two_finger_drag": {
+        "center_before": "35.06361,129.08936",
+        "center_after": "34.67962,129.08948",
+        "center_moved": true
+      },
+      "zoom_buttons": {
+        "before": "8.5",
+        "after_plus": "9.5",
+        "after_minus": "8.5",
+        "plus_changed": true,
+        "minus_changed": true
+      },
+      "pin_tap": {
+        "found": true,
+        "kind": ".shop-pin",
+        "x": 161,
+        "y": 428,
+        "popup": true,
+        "detailText": "플로제니 케이크\n        ⚠️ GF 확인 필요\n        부산 "
+      },
+      "active_mode": "google"
+    },
+    "osm": {
+      "mode": "osm",
+      "engine": "leaflet",
+      "touch_action": "pan-y",
+      "center_before": "35.18328,129.09061",
+      "zoom_before": "8",
+      "scrollY_before": 0,
+      "one_finger": {
+        "scrollY_after": 246,
+        "page_scrolled": true,
+        "center_after": "35.18328,129.09061",
+        "center_moved": false,
+        "zoom_after": "8"
+      },
+      "one_finger_horizontal": {
+        "center_after": "35.18328,129.09061",
+        "center_moved": false
+      },
+      "pinch": {
+        "zoom_before": "8",
+        "zoom_after": "8.5",
+        "zoom_changed": true
+      },
+      "two_finger_drag": {
+        "center_before": "35.06361,129.08936",
+        "center_after": "34.67962,129.08948",
+        "center_moved": true
+      },
+      "zoom_buttons": {
+        "before": "8.5",
+        "after_plus": "9.5",
+        "after_minus": "8.5",
+        "plus_changed": true,
+        "minus_changed": true
+      },
+      "pin_tap": {
+        "found": true,
+        "kind": ".shop-pin",
+        "x": 161,
+        "y": 428,
+        "popup": true,
+        "detailText": "플로제니 케이크\n        ⚠️ GF 확인 필요\n        부산 "
+      },
+      "active_mode": "osm"
+    }
+  },
+  "notes": [],
+  "hint": "한 손가락은 스크롤 · 두 손가락으로 지도 이동·확대",
+  "aria": {
+    "map": "전국 쌀디저트 가게 지도 — 한 손가락으로 스크롤, 두 손가락으로 이동·확대",
+    "naver": "네이버 지도 — 한 손가락으로 스크롤, 두 손가락으로 이동·확대"
+  },
+  "overflow_x": false,
+  "console_errors": [],
+  "console_warnings": [],
+  "console_error_count": 0
+}
