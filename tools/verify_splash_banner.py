@@ -84,16 +84,19 @@ async def main():
         ]:
             ctx, page, logs = await open_page(browser, vp, theme, mobile)
             await page.goto(BASE, wait_until="commit")
-            # 스플래시가 떠 있는 순간 — 첫 페인트 직후에 잡습니다.
+            # 스플래시가 떠 있는 순간 — 사진이 준비된 뒤에 잡습니다.
             shot_splash = OUT / f"{TAG}-{label}-0-splash.png"
             captured = False
-            for _ in range(60):
-                alive = await page.evaluate(
+            for _ in range(80):
+                state = await page.evaluate(
                     "() => { const s = document.getElementById('splash');"
-                    "return !!s && !s.classList.contains('is-gone'); }")
-                if alive:
+                    "return s ? (s.classList.contains('is-photo-ready') ? 'ready' : 'wait') : 'gone'; }")
+                if state == "ready":
+                    await page.wait_for_timeout(240)
                     await page.screenshot(path=str(shot_splash))
                     captured = True
+                    break
+                if state == "gone":
                     break
                 await page.wait_for_timeout(50)
             during = await page.evaluate(STATE_JS)

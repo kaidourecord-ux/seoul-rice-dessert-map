@@ -1553,7 +1553,7 @@
       inset: 0;
       z-index: 5000;
       overflow: hidden;
-      background: #1b1510;
+      background: radial-gradient(120% 82% at 50% 36%, #3a2b1f 0%, #241a13 56%, #17110d 100%);
       opacity: 1;
       transition: opacity 520ms ease;
     }
@@ -1570,8 +1570,11 @@
     .splash .splash-photo {
       object-fit: cover;
       object-position: center 44%;
+      opacity: 0;
+      transition: opacity 420ms ease;
       animation: splashIn 6200ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
     }
+    .splash.is-photo-ready .splash-photo { opacity: 1; }
     @keyframes splashIn {
       from { transform: scale(1.07); }
       to { transform: scale(1); }
@@ -1742,7 +1745,9 @@
     <div class="splash-tap">탭하면 바로 열려요</div>
   </div>
   <script>
-    /* 스플래시: 새로 열 때(첫 방문·새로고침)는 늘 잠깐 보여 주고, 뒤로가기·앞으로가기에서는 막지 않습니다. */
+    /* 스플래시: 새로 열 때(첫 방문·새로고침)는 늘 잠깐 보여 주고, 뒤로가기·앞으로가기에서는 막지 않습니다.
+       · 사진이 준비되면 서서히 나타나고, 준비된 뒤 1.5초 뒤 사라집니다.
+       · 사진이 늦게 오면 기다리지 않고 바로 닫습니다(검은 화면으로 기다리게 하지 않음). */
     (function () {
       var el = document.getElementById("splash");
       if (!el) return;
@@ -1754,21 +1759,45 @@
       } catch (e) {}
       if (type === "back_forward") { el.parentNode.removeChild(el); return; }
       doc.classList.add("splash-lock");
-      /* 제목은 고운바탕 서체가 준비된 뒤에 은은하게 떠오르게 합니다(기본 서체로 먼저 반짝이는 것 방지). */
+
+      var started = Date.now();
+      var photoAt = 0;
+      var photo = el.querySelector(".splash-photo");
       var copy = el.querySelector(".splash-copy");
-      (function () {
-        var done = false;
-        var show = function () {
-          if (done) return;
-          done = true;
-          if (copy) copy.classList.add("is-ready");
-        };
-        var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : null;
-        if (!fonts) { show(); return; }
-        fonts.then(show);
-        setTimeout(show, 480);
-      })();
+      var photoReady = false;
+      var fontsReady = false;
+      var copyShown = false;
       var closed = false;
+
+      function showCopy() {
+        if (copyShown) return;
+        copyShown = true;
+        if (copy) copy.classList.add("is-ready");
+      }
+      function maybeShowCopy() {
+        if (photoReady && fontsReady) showCopy();
+      }
+      function markPhoto() {
+        if (photoReady) return;
+        photoReady = true;
+        photoAt = Date.now();
+        el.classList.add("is-photo-ready");
+        maybeShowCopy();
+      }
+
+      if (photo) {
+        if (photo.complete && photo.naturalWidth) markPhoto();
+        else {
+          photo.addEventListener("load", markPhoto, { once: true });
+          photo.addEventListener("error", markPhoto, { once: true });
+        }
+      } else { markPhoto(); }
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { fontsReady = true; maybeShowCopy(); });
+      } else { fontsReady = true; }
+      setTimeout(showCopy, 900);   /* 서체가 늦어도 제목은 1초 안에는 보이게 */
+
       function close(instant) {
         if (closed) return;
         closed = true;
@@ -1784,9 +1813,18 @@
         }, { once: true });
         setTimeout(gone, 900);
       }
-      setTimeout(function () { close(false); }, 1500);
+
+      function tick() {
+        if (closed) return;
+        var t = Date.now() - started;
+        if (photoReady && (t >= 1500 || Date.now() - photoAt >= 900)) return close(false);
+        if (!photoReady && t >= 900) return close(true);    /* 사진이 늦으면 바로 */
+        if (t >= 2800) return close(false);                 /* 안전장치 */
+        setTimeout(tick, 80);
+      }
+      setTimeout(tick, 300);
+
       el.addEventListener("click", function () { close(true); });
-      el.addEventListener("touchstart", function () {}, { passive: true });
       window.addEventListener("keydown", function (e) {
         if (e.key === "Escape" || e.key === "Enter" || e.key === " ") close(true);
       });

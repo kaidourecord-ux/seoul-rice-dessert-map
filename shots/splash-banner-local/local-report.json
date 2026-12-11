@@ -1,0 +1,166 @@
+{
+  "tag": "local",
+  "url": "http://127.0.0.1:8765/index.html",
+  "checks": {
+    "phone-light": {
+      "splash_captured": true,
+      "splash_during": {
+        "splashPresent": true,
+        "splashOpacity": "1",
+        "splashImg": {
+          "natural": "810x1440",
+          "current": "splash-rice-portrait.webp",
+          "objectFit": "cover"
+        },
+        "headerClass": "hero-banner",
+        "headerTop": 12,
+        "headerHeight": 117,
+        "bannerImage": "image-set(url(\"http://127.0.0.1:8765/assets/banner-rice.webp\") 1dppx type(\"image/webp\"), url(\"http://127.0.0.1:8765/asse",
+        "bannerSize": "cover",
+        "titleColor": "rgb(253, 246, 232)",
+        "titleFont": "\"Gowun Batang\", \"Noto Serif KR\", serif",
+        "mapTop": 326,
+        "mapHeight": 473,
+        "docScrollW": 390,
+        "winW": 390,
+        "total": "—",
+        "theme": "light",
+        "bodyLocked": false
+      },
+      "after": {
+        "splashPresent": false,
+        "splashOpacity": null,
+        "splashImg": null,
+        "headerClass": "hero-banner",
+        "headerTop": 12,
+        "headerHeight": 117,
+        "bannerImage": "image-set(url(\"http://127.0.0.1:8765/assets/banner-rice.webp\") 1dppx type(\"image/webp\"), url(\"http://127.0.0.1:8765/asse",
+        "bannerSize": "cover",
+        "titleColor": "rgb(253, 246, 232)",
+        "titleFont": "\"Gowun Batang\", \"Noto Serif KR\", serif",
+        "mapTop": 326,
+        "mapHeight": 473,
+        "docScrollW": 390,
+        "winW": 390,
+        "total": "76",
+        "theme": "light",
+        "bodyLocked": false
+      },
+      "console_errors": [
+        [
+          "error",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ]
+      ],
+      "console_warnings": [],
+      "overflow_x": false
+    },
+    "phone-dark": {
+      "splash_captured": true,
+      "splash_during": {
+        "splashPresent": true,
+        "splashOpacity": "1",
+        "splashImg": {
+          "natural": "810x1440",
+          "current": "splash-rice-portrait.webp",
+          "objectFit": "cover"
+        },
+        "headerClass": "hero-banner",
+        "headerTop": 12,
+        "headerHeight": 117,
+        "bannerImage": "image-set(url(\"http://127.0.0.1:8765/assets/banner-rice.webp\") 1dppx type(\"image/webp\"), url(\"http://127.0.0.1:8765/asse",
+        "bannerSize": "cover",
+        "titleColor": "rgb(253, 246, 232)",
+        "titleFont": "\"Gowun Batang\", \"Noto Serif KR\", serif",
+        "mapTop": 326,
+        "mapHeight": 473,
+        "docScrollW": 390,
+        "winW": 390,
+        "total": "—",
+        "theme": "dark",
+        "bodyLocked": true
+      },
+      "after": {
+        "splashPresent": false,
+        "splashOpacity": null,
+        "splashImg": null,
+        "headerClass": "hero-banner",
+        "headerTop": 12,
+        "headerHeight": 117,
+        "bannerImage": "image-set(url(\"http://127.0.0.1:8765/assets/banner-rice.webp\") 1dppx type(\"image/webp\"), url(\"http://127.0.0.1:8765/asse",
+        "bannerSize": "cover",
+        "titleColor": "rgb(253, 246, 232)",
+        "titleFont": "\"Gowun Batang\", \"Noto Serif KR\", serif",
+        "mapTop": 326,
+        "mapHeight": 473,
+        "docScrollW": 390,
+        "winW": 390,
+        "total": "76",
+        "theme": "dark",
+        "bodyLocked": false
+      },
+      "console_errors": [
+        [
+          "error",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ]
+      ],
+      "console_warnings": [],
+      "overflow_x": false
+    },
+    "desktop-light": {
+      "splash_captured": true,
+      "splash_during": {
+        "splashPresent": false,
+        "splashOpacity": null,
+        "splashImg": null,
+        "headerClass": "hero-banner",
+        "headerTop": 12,
+        "headerHeight": 132,
+        "bannerImage": "image-set(url(\"http://127.0.0.1:8765/assets/banner-rice.webp\") 1dppx type(\"image/webp\"), url(\"http://127.0.0.1:8765/asse",
+        "bannerSize": "cover",
+        "titleColor": "rgb(253, 246, 232)",
+        "titleFont": "\"Gowun Batang\", \"Noto Serif KR\", serif",
+        "mapTop": 341,
+        "mapHeight": 520,
+        "docScrollW": 1280,
+        "winW": 1280,
+        "total": "76",
+        "theme": "light",
+        "bodyLocked": false
+      },
+      "after": {
+        "splashPresent": false,
+        "splashOpacity": null,
+        "splashImg": null,
+        "headerClass": "hero-banner",
+        "headerTop": 12,
+        "headerHeight": 132,
+        "bannerImage": "image-set(url(\"http://127.0.0.1:8765/assets/banner-rice.webp\") 1dppx type(\"image/webp\"), url(\"http://127.0.0.1:8765/asse",
+        "bannerSize": "cover",
+        "titleColor": "rgb(253, 246, 232)",
+        "titleFont": "\"Gowun Batang\", \"Noto Serif KR\", serif",
+        "mapTop": 341,
+        "mapHeight": 520,
+        "docScrollW": 1280,
+        "winW": 1280,
+        "total": "76",
+        "theme": "light",
+        "bodyLocked": false
+      },
+      "console_errors": [
+        [
+          "error",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ]
+      ],
+      "console_warnings": [],
+      "overflow_x": false
+    },
+    "interaction": {
+      "splash_before_tap": true,
+      "splash_gone_after_tap": true,
+      "splash_on_back": false
+    }
+  }
+}
