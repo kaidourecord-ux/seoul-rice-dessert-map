@@ -1,0 +1,270 @@
+{
+  "tag": "live",
+  "url": "https://kaidourecord-ux.github.io/seoul-rice-dessert-map/",
+  "modes": {
+    "naver": {
+      "mode": "naver",
+      "engine": "naver",
+      "active_mode": "naver",
+      "scale_layer_removed": true,
+      "splash_absent_start": true,
+      "scroll_mode": {
+        "moveOn": false,
+        "aria_pressed": "false",
+        "label": "🖐 이동",
+        "vp_touch_action": "pan-y",
+        "eng_touch_action": "pan-y",
+        "naver_opt": {
+          "draggable": false,
+          "pinchZoom": false
+        },
+        "leaflet_opt": null,
+        "opt_off": true,
+        "scrollY_before": 140,
+        "scrollY_after": 360,
+        "page_scrolled": true,
+        "center_delta": [
+          0.0,
+          0.0
+        ],
+        "center_unchanged": true,
+        "zoom_stable": true
+      },
+      "pin_tap_scroll_mode": {
+        "found": true,
+        "kind": ".shop-pin",
+        "popup": true,
+        "detail": true,
+        "detailText": "쌀언니과자점\n        🌾 글루텐프리\n      "
+      },
+      "move_mode": {
+        "moveOn": true,
+        "aria_pressed": "true",
+        "label": "🖐 이동 중",
+        "bg": "rgb(85, 104, 74)",
+        "vp_class": "map-viewport map-move",
+        "vp_touch_action": "none",
+        "eng_touch_action": "none",
+        "naver_opt": {
+          "draggable": true,
+          "pinchZoom": true
+        },
+        "leaflet_opt": null,
+        "opt_on": true,
+        "drag_center_delta": [
+          -2.77659,
+          0.0
+        ],
+        "map_moved": true,
+        "page_stayed_during_drag": true,
+        "zoom_before_pinch": "6",
+        "zoom_after_pinch": "8",
+        "pinch_changed": true,
+        "page_stayed_during_pinch": true,
+        "splash_absent": true
+      },
+      "back_to_scroll": {
+        "moveOn": false,
+        "aria_pressed": "false",
+        "label": "🖐 이동",
+        "vp_touch_action": "pan-y",
+        "naver_opt": {
+          "draggable": false,
+          "pinchZoom": false
+        },
+        "leaflet_opt": null,
+        "opt_off": true,
+        "page_scrolled_again": true,
+        "splash_absent": true
+      }
+    },
+    "google": {
+      "mode": "google",
+      "engine": "leaflet",
+      "active_mode": "google",
+      "scale_layer_removed": true,
+      "splash_absent_start": true,
+      "scroll_mode": {
+        "moveOn": false,
+        "aria_pressed": "false",
+        "label": "🖐 이동",
+        "vp_touch_action": "pan-y",
+        "eng_touch_action": "pan-y",
+        "naver_opt": {
+          "draggable": false,
+          "pinchZoom": false
+        },
+        "leaflet_opt": {
+          "dragging": false,
+          "touchZoom": false
+        },
+        "opt_off": true,
+        "scrollY_before": 140,
+        "scrollY_after": 359,
+        "page_scrolled": true,
+        "center_delta": [
+          0.0,
+          0.0
+        ],
+        "center_unchanged": true,
+        "zoom_stable": true
+      },
+      "pin_tap_scroll_mode": {
+        "found": true,
+        "kind": ".leaflet-marker-icon",
+        "popup": false,
+        "detail": true,
+        "detailText": "쌀언니과자점\n        🌾 글루텐프리\n      "
+      },
+      "move_mode": {
+        "moveOn": true,
+        "aria_pressed": "true",
+        "label": "🖐 이동 중",
+        "bg": "rgb(85, 104, 74)",
+        "vp_class": "map-viewport map-move",
+        "vp_touch_action": "none",
+        "eng_touch_action": "none",
+        "naver_opt": {
+          "draggable": true,
+          "pinchZoom": true
+        },
+        "leaflet_opt": {
+          "dragging": true,
+          "touchZoom": true
+        },
+        "opt_on": true,
+        "drag_center_delta": [
+          -0.02032,
+          8e-05
+        ],
+        "map_moved": true,
+        "page_stayed_during_drag": true,
+        "zoom_before_pinch": "13",
+        "zoom_after_pinch": "14.3",
+        "pinch_changed": true,
+        "page_stayed_during_pinch": true,
+        "splash_absent": true
+      },
+      "back_to_scroll": {
+        "moveOn": false,
+        "aria_pressed": "false",
+        "label": "🖐 이동",
+        "vp_touch_action": "pan-y",
+        "naver_opt": {
+          "draggable": false,
+          "pinchZoom": false
+        },
+        "leaflet_opt": {
+          "dragging": false,
+          "touchZoom": false
+        },
+        "opt_off": true,
+        "page_scrolled_again": true,
+        "splash_absent": true
+      }
+    },
+    "osm": {
+      "mode": "osm",
+      "engine": "leaflet",
+      "active_mode": "osm",
+      "scale_layer_removed": true,
+      "splash_absent_start": true,
+      "scroll_mode": {
+        "moveOn": false,
+        "aria_pressed": "false",
+        "label": "🖐 이동",
+        "vp_touch_action": "pan-y",
+        "eng_touch_action": "pan-y",
+        "naver_opt": {
+          "draggable": false,
+          "pinchZoom": false
+        },
+        "leaflet_opt": {
+          "dragging": false,
+          "touchZoom": false
+        },
+        "opt_off": true,
+        "scrollY_before": 140,
+        "scrollY_after": 359,
+        "page_scrolled": true,
+        "center_delta": [
+          0.0,
+          0.0
+        ],
+        "center_unchanged": true,
+        "zoom_stable": true
+      },
+      "pin_tap_scroll_mode": {
+        "found": true,
+        "kind": ".leaflet-marker-icon",
+        "popup": false,
+        "detail": true,
+        "detailText": "쌀언니과자점\n        🌾 글루텐프리\n      "
+      },
+      "move_mode": {
+        "moveOn": true,
+        "aria_pressed": "true",
+        "label": "🖐 이동 중",
+        "bg": "rgb(85, 104, 74)",
+        "vp_class": "map-viewport map-move",
+        "vp_touch_action": "none",
+        "eng_touch_action": "none",
+        "naver_opt": {
+          "draggable": true,
+          "pinchZoom": true
+        },
+        "leaflet_opt": {
+          "dragging": true,
+          "touchZoom": true
+        },
+        "opt_on": true,
+        "drag_center_delta": [
+          -0.02032,
+          8e-05
+        ],
+        "map_moved": true,
+        "page_stayed_during_drag": true,
+        "zoom_before_pinch": "13",
+        "zoom_after_pinch": "14.3",
+        "pinch_changed": true,
+        "page_stayed_during_pinch": true,
+        "splash_absent": true
+      },
+      "back_to_scroll": {
+        "moveOn": false,
+        "aria_pressed": "false",
+        "label": "🖐 이동",
+        "vp_touch_action": "pan-y",
+        "naver_opt": {
+          "draggable": false,
+          "pinchZoom": false
+        },
+        "leaflet_opt": {
+          "dragging": false,
+          "touchZoom": false
+        },
+        "opt_off": true,
+        "page_scrolled_again": true,
+        "splash_absent": true
+      }
+    }
+  },
+  "cache": null,
+  "places": "76곳 표시 중",
+  "total": "76",
+  "rows": 76,
+  "overflow_x": false,
+  "header_title_visible": {
+    "w": 102,
+    "sw": 102,
+    "text": "🗺️ 전국 쌀디저트 핀"
+  },
+  "console_errors": [],
+  "console_error_count": 0,
+  "final": {
+    "splash": false,
+    "splashLock": false,
+    "rows": 76,
+    "places": "76곳 표시 중"
+  }
+}
