@@ -10,7 +10,16 @@
 사용 예:
   python3 tools/verify_default.py http://127.0.0.1:8765/index.html shots/v18-default local
   python3 tools/verify_default.py https://kaidourecord-ux.github.io/seoul-rice-dessert-map/ shots/v18-default live
+
+작업 환경의 chromium은 시스템 라이브러리가 빠져 있어 아래처럼 로컬에 풀어 둔 lib 루트를
+LD_LIBRARY_PATH로 넘겨야 실행됩니다(2026-12-11 기준).
+  LD_LIBRARY_PATH=/workspace/tmp/root/usr/lib/x86_64-linux-gnu:/workspace/tmp/root/lib/x86_64-linux-gnu \
+    python3 tools/verify_default.py <URL> shots/v18-default <tag>
+
+로컬(http://127.0.0.1)에서는 네이버 지도 도메인 인증이 안 되어 구글 지도로 자동 전환되고
+(콘솔 401 1건), 네이버 모드·콘솔 0건 확인은 라이브 주소에서 해야 합니다.
 """
+
 import json
 import sys
 import asyncio
