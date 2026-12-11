@@ -292,6 +292,14 @@ async def run_mode(page, cdp, mode):
     await set_mode(page, mode)
     base = await state(page)
     res["engine"] = base["engine"]
+    # 첫 제스처 전에 dataset.center가 비어 있으면(아직 markView 전) 앱의 mapView로 채워 둡니다
+    await page.evaluate("""() => {
+      const el = document.getElementById(mapMode === 'naver' ? 'naverMap' : 'map');
+      if (el && !el.dataset.center) {
+        el.dataset.center = mapView.lat.toFixed(5) + ',' + mapView.lng.toFixed(5);
+        el.dataset.zoom = String(mapView.zoom);
+      }
+    }""")
     res["active_mode"] = base["mode"]
     await page.evaluate("window.scrollTo(0, 0)")
     await page.wait_for_timeout(400)

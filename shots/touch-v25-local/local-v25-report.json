@@ -1,0 +1,207 @@
+{
+  "tag": "local",
+  "url": "http://127.0.0.1:8898/index.html",
+  "modes": {
+    "osm": {
+      "mode": "osm",
+      "engine": "leaflet",
+      "active_mode": "osm",
+      "one_finger_vertical": {
+        "scrollY_before": 0,
+        "scrollY_after": 253,
+        "page_scrolled": true,
+        "center_unchanged": true
+      },
+      "two_finger_pan": {
+        "right": {
+          "before": [
+            35.68407,
+            127.79297
+          ],
+          "after": [
+            35.68407,
+            125.15625
+          ],
+          "delta_axis": -2.63672,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "page_stayed": true,
+          "zoom_stable": true,
+          "scale_range": [
+            1.0,
+            1.0
+          ],
+          "min_coverage": 1,
+          "engine_steps": 0,
+          "transform_cleared": true
+        },
+        "left": {
+          "before": [
+            35.68407,
+            125.15625
+          ],
+          "after": [
+            35.68407,
+            127.79297
+          ],
+          "delta_axis": 2.63672,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "page_stayed": true,
+          "zoom_stable": true,
+          "scale_range": [
+            1.0,
+            1.0
+          ],
+          "min_coverage": 1,
+          "engine_steps": 0,
+          "transform_cleared": true
+        },
+        "down": {
+          "before": [
+            35.68407,
+            127.79297
+          ],
+          "after": [
+            37.62293,
+            127.79297
+          ],
+          "delta_axis": 1.93886,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "page_stayed": true,
+          "zoom_stable": true,
+          "scale_range": [
+            1.0,
+            1.0
+          ],
+          "min_coverage": 1,
+          "engine_steps": 0,
+          "transform_cleared": true
+        },
+        "up": {
+          "before": [
+            37.62293,
+            127.79297
+          ],
+          "after": [
+            35.68407,
+            127.79297
+          ],
+          "delta_axis": -1.93886,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "page_stayed": true,
+          "zoom_stable": true,
+          "scale_range": [
+            1.0,
+            1.0
+          ],
+          "min_coverage": 1,
+          "engine_steps": 0,
+          "transform_cleared": true
+        }
+      },
+      "pinch_in": {
+        "zoom_before": "6",
+        "zoom_after": "7.300000000000001",
+        "zoom_changed": true,
+        "frames": 115,
+        "distinct_scales": 27,
+        "scale_min": 0.983,
+        "scale_max": 1.908,
+        "engine_steps": 2,
+        "zoom_values": [
+          "6",
+          "7",
+          "7.300000000000001"
+        ],
+        "visual_max_ratio": 1.0568,
+        "visual_mean_ratio": 1.0084,
+        "min_coverage": 0.9826,
+        "smooth_ok": true,
+        "release_transform_early": "translate3d(180px, 236.3px, 0px) scale(1) translate3d(-180px, -236.3px, 0px)",
+        "release_transform_late": "",
+        "release_cleared": true,
+        "release_computed_none": true,
+        "center_after_release": [
+          35.68606,
+          127.79297
+        ],
+        "mid_shots": [
+          "shots/touch-v25-local/local-osm-pinch-in-mid8.png",
+          "shots/touch-v25-local/local-osm-pinch-in-mid17.png"
+        ]
+      },
+      "pinch_out": {
+        "zoom_before": "7.300000000000001",
+        "zoom_after": "5",
+        "zoom_changed": true,
+        "frames": 115,
+        "distinct_scales": 25,
+        "scale_min": 0.968,
+        "scale_max": 1.871,
+        "engine_steps": 3,
+        "zoom_values": [
+          "5",
+          "5.300000000000001",
+          "6.300000000000001",
+          "7.300000000000001"
+        ],
+        "visual_max_ratio": 1.1421,
+        "visual_mean_ratio": 1.0149,
+        "min_coverage": 0.9678,
+        "smooth_ok": true,
+        "release_transform_late": "",
+        "release_cleared": true,
+        "mid_shots": [
+          "shots/touch-v25-local/local-osm-pinch-out-mid8.png",
+          "shots/touch-v25-local/local-osm-pinch-out-mid17.png"
+        ]
+      },
+      "burst": {
+        "touchmove_events": 90,
+        "frames_recorded": 256,
+        "zoom_before": "5",
+        "zoom_after": "6.1000000000000005",
+        "engine_steps": 2,
+        "distinct_scales": 86
+      },
+      "zoom_buttons": {
+        "before": "6.1000000000000005",
+        "after_plus": "7.1000000000000005",
+        "after_minus": "6.1000000000000005",
+        "plus_changed": true,
+        "minus_changed": true
+      },
+      "pin_tap": {
+        "found": true,
+        "kind": ".leaflet-marker-icon",
+        "x": 277,
+        "y": 376,
+        "popup": false,
+        "detail": true,
+        "detailText": "오무오무 (OMUOMU)\n        🌾 글루텐프리"
+      }
+    }
+  },
+  "cache": null,
+  "places": "76곳 표시 중",
+  "rows": 76,
+  "overflow_x": false,
+  "console_errors": [
+    [
+      "error",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  ],
+  "console_error_count": 1
+}
