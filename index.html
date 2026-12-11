@@ -2608,6 +2608,11 @@
 
     function toggleMapMoveMode() {
       mapMoveMode = !mapMoveMode;
+      /* 지도 이동을 켜면 열려 있던 말풍선은 닫습니다 — 말풍선 위에서 밀면 그 가게 상세로 내려가 버려서
+         지도가 움직이지 않기 때문입니다 */
+      if (mapMoveMode) {
+        try { closeMapPopups(); } catch (e) {}
+      }
       applyMapMoveMode();
       if (mapMoveMode) {
         showModeNotice("지도를 손가락으로 옮기고 두 손가락으로 확대할 수 있어요. ‘이동 중’ 버튼을 다시 누르면 스크롤로 돌아갑니다.");

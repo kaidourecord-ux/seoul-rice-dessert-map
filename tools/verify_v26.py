@@ -48,8 +48,12 @@ STATE_JS = """() => {
   const lf = document.getElementById('map');
   const naverOn = nv && !nv.classList.contains('map-engine-hidden');
   const active = naverOn ? nv : lf;
-  const c = active.dataset.center ? active.dataset.center.split(',').map(Number) : null;
   const vp = document.getElementById('mapViewport');
+  let lat = null, lng = null, zoom = null;
+  try {
+    if (naverOn && naverMap) { const c = naverMap.getCenter(); lat = c.lat(); lng = c.lng(); zoom = naverMap.getZoom(); }
+    else if (map) { const c = map.getCenter(); lat = c.lat; lng = c.lng; zoom = map.getZoom(); }
+  } catch (e) {}
   const btn = document.getElementById('moveBtn');
   let nvOpt = null;
   try { if (naverMap) { const o = naverMap.getOptions(); nvOpt = {draggable: o.draggable, pinchZoom: o.pinchZoom}; } } catch (e) {}
@@ -57,9 +61,9 @@ STATE_JS = """() => {
   try { if (map) { lfOpt = {dragging: map.dragging.enabled(), touchZoom: map.touchZoom.enabled()}; } } catch (e) {}
   return {
     scrollY: Math.round(window.scrollY),
-    lat: c ? c[0] : null,
-    lng: c ? c[1] : null,
-    zoom: active.dataset.zoom ? String(active.dataset.zoom) : null,
+    lat: lat,
+    lng: lng,
+    zoom: zoom == null ? null : String(zoom),
     engine: naverOn ? 'naver' : 'leaflet',
     mode: Array.from(document.querySelectorAll('#mapModeSwitch .mode-btn')).filter(b => b.classList.contains('on')).map(b => b.dataset.mode)[0],
     detailText: (document.getElementById('detailBox') || {}).textContent ? document.getElementById('detailBox').textContent.trim().slice(0, 30) : '',
@@ -183,9 +187,13 @@ async def in_view(page):
     await page.wait_for_timeout(500)
 
 
-async def run_mode(page, cdp, mode):
+async def run_mode(page, cdp, mode, phase=None):
+    def mark(p):
+        if phase is not None:
+            phase[0] = p
     res = {"mode": mode}
     await set_mode(page, mode)
+    mark(mode + ":scroll")
     await in_view(page)
     base = await state(page)
     res["engine"] = base["engine"]
@@ -221,17 +229,20 @@ async def run_mode(page, cdp, mode):
     await in_view(page)
     await page.evaluate("() => { try { fitFilteredBounds(false); } catch (e) {} }")
     await page.wait_for_timeout(2200)
+    mark(mode + ":pin")
     res["pin_tap_scroll_mode"] = await tap_pin(page, cdp)
 
     # ---- ② ‘지도 이동’ 버튼 ON ----
     await in_view(page)
     await page.evaluate("window.scrollTo(0, document.getElementById('mapViewport').getBoundingClientRect().top + window.scrollY - 40)")
     await page.wait_for_timeout(400)
+    mark(mode + ":move-on")
     await tap_move_btn(page)
     m0 = await state(page)
     r = await map_rect(page)
     await one_finger_drag(cdp, r["x"], r["y"] + 40, dy=-150)
     m1 = await state(page)
+    mark(mode + ":pinch")
     r = await map_rect(page)
     z_before = m1["zoom"]
     await pinch(cdp, r["x"], r["y"], 62, steps=22, gap0=42)
@@ -261,6 +272,7 @@ async def run_mode(page, cdp, mode):
     }
 
     # ---- ③ 다시 눌러 스크롤 모드 복귀 ----
+    mark(mode + ":back")
     await in_view(page)
     await tap_move_btn(page)
     b0 = await state(page)
@@ -288,8 +300,9 @@ async def main():
                                         has_touch=True, user_agent=UA)
         page = await ctx.new_page()
         logs = []
-        page.on("console", lambda m: logs.append((m.type, m.text[:300])))
-        page.on("pageerror", lambda e: logs.append(("pageerror", str(e)[:300])))
+        phase = ["load"]
+        page.on("console", lambda m: logs.append((phase[0], m.type, m.text[:300])))
+        page.on("pageerror", lambda e: logs.append((phase[0], "pageerror", str(e)[:300])))
         await page.goto(URL, wait_until="domcontentloaded")
         for _ in range(70):
             gone = await page.evaluate("() => !document.getElementById('splash') && !document.documentElement.classList.contains('splash-lock')")
@@ -311,7 +324,7 @@ async def main():
         await in_view(page)
         await page.screenshot(path=str(OUT / "send-12-scroll-mode.png"))
         for mode in MODES:
-            report["modes"][mode] = await run_mode(page, cdp, mode)
+            report["modes"][mode] = await run_mode(page, cdp, mode, phase)
             if mode == "naver":
                 # ‘지도 이동’ 켠 화면 (전송용) — 강조된 버튼이 보이게
                 await set_mode(page, "naver")
@@ -322,7 +335,7 @@ async def main():
                 await page.wait_for_timeout(300)
                 await page.screenshot(path=str(OUT / "send-13-move-mode.png"))
 
-        errs = [l for l in logs if l[0] in ("error", "pageerror")]
+        errs = [l for l in logs if l[1] in ("error", "pageerror")]
         report["console_errors"] = errs
         report["console_error_count"] = len(errs)
         final = await state(page)
