@@ -1,0 +1,590 @@
+{
+  "tag": "live",
+  "url": "https://kaidourecord-ux.github.io/seoul-rice-dessert-map/",
+  "modes": {
+    "naver": {
+      "mode": "naver",
+      "engine": "naver",
+      "active_mode": "naver",
+      "one_finger_vertical": {
+        "scrollY_before": 0,
+        "scrollY_after": 205,
+        "page_scrolled": true,
+        "center_unchanged": true
+      },
+      "two_finger_pan": {
+        "right": {
+          "before": [
+            35.69048,
+            127.79691
+          ],
+          "after": [
+            35.69048,
+            125.1602
+          ],
+          "delta_axis": -2.63671,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "page_stayed": true
+        },
+        "left": {
+          "before": [
+            35.69048,
+            125.1602
+          ],
+          "after": [
+            35.69048,
+            127.79691
+          ],
+          "delta_axis": 2.63671,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "page_stayed": true
+        },
+        "down": {
+          "before": [
+            35.69048,
+            127.79691
+          ],
+          "after": [
+            37.62918,
+            127.79691
+          ],
+          "delta_axis": 1.9387,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "page_stayed": true
+        },
+        "up": {
+          "before": [
+            37.62918,
+            127.79691
+          ],
+          "after": [
+            35.69048,
+            127.79691
+          ],
+          "delta_axis": -1.9387,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "page_stayed": true
+        }
+      },
+      "pinch": {
+        "zoom_before": "6",
+        "zoom_after_in": "7",
+        "zoom_after_out": "6",
+        "zoom_in_ok": true,
+        "zoom_out_ok": true
+      },
+      "zoom_values_in": {
+        "count": 2,
+        "values": [
+          6.0,
+          7.0
+        ],
+        "non_half_values": [],
+        "step_sizes": [
+          1.0
+        ],
+        "max_step": 1.0
+      },
+      "zoom_values_out": {
+        "count": 2,
+        "values": [
+          7.0,
+          6.0
+        ],
+        "non_half_values": [],
+        "step_sizes": [
+          -1.0
+        ],
+        "max_step": 1.0
+      },
+      "smooth": {
+        "leaflet_fractional_zoom_seen": null,
+        "naver_integer_zoom_only": true
+      },
+      "burst_raf": {
+        "touchmove_events": 90,
+        "map_updates": 2,
+        "first_update_ms": 22441,
+        "zoom_before": "6",
+        "zoom_after": "7",
+        "updates_far_below_events": true
+      },
+      "sequential_two_finger": {
+        "lng_delta": -1.20849,
+        "moved": true,
+        "page_stayed": true
+      },
+      "scroll_after_gesture": {
+        "scrollY": 243,
+        "page_scrolled": true,
+        "center_unchanged": true
+      },
+      "zoom_buttons": {
+        "before": "6",
+        "after_plus": "7",
+        "after_minus": "6",
+        "plus_changed": true,
+        "minus_changed": true
+      },
+      "pin_tap": {
+        "found": true,
+        "kind": ".shop-pin",
+        "x": 189,
+        "y": 615,
+        "popup": true,
+        "detail": true,
+        "detailText": "쌀언니과자점\n        🌾 글루텐프리\n      "
+      }
+    },
+    "google": {
+      "mode": "google",
+      "engine": "leaflet",
+      "active_mode": "google",
+      "one_finger_vertical": {
+        "scrollY_before": 0,
+        "scrollY_after": 247,
+        "page_scrolled": true,
+        "center_unchanged": true
+      },
+      "two_finger_pan": {
+        "right": {
+          "before": [
+            35.68407,
+            127.79297
+          ],
+          "after": [
+            35.68407,
+            125.15625
+          ],
+          "delta_axis": -2.63672,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "page_stayed": true
+        },
+        "left": {
+          "before": [
+            35.68407,
+            125.15625
+          ],
+          "after": [
+            35.68407,
+            127.79297
+          ],
+          "delta_axis": 2.63672,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "page_stayed": true
+        },
+        "down": {
+          "before": [
+            35.68407,
+            127.79297
+          ],
+          "after": [
+            37.62293,
+            127.79297
+          ],
+          "delta_axis": 1.93886,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "page_stayed": true
+        },
+        "up": {
+          "before": [
+            37.62293,
+            127.79297
+          ],
+          "after": [
+            35.68407,
+            127.79297
+          ],
+          "delta_axis": -1.93886,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0,
+          "other_stable": true,
+          "page_stayed": true
+        }
+      },
+      "pinch": {
+        "zoom_before": "6",
+        "zoom_after_in": "6.9",
+        "zoom_after_out": "5",
+        "zoom_in_ok": true,
+        "zoom_out_ok": true
+      },
+      "zoom_values_in": {
+        "count": 9,
+        "values": [
+          6.1,
+          6.2,
+          6.3,
+          6.4,
+          6.5,
+          6.6,
+          6.7,
+          6.8,
+          6.9
+        ],
+        "non_half_values": [
+          6.1,
+          6.2,
+          6.3,
+          6.4,
+          6.6,
+          6.7,
+          6.8,
+          6.9
+        ],
+        "step_sizes": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        "max_step": 0.1
+      },
+      "zoom_values_out": {
+        "count": 19,
+        "values": [
+          6.9,
+          6.8,
+          6.7,
+          6.6,
+          6.5,
+          6.4,
+          6.3,
+          6.2,
+          6.1,
+          6.0,
+          5.9,
+          5.8,
+          5.7,
+          5.6,
+          5.5,
+          5.4,
+          5.3,
+          5.1,
+          5.0
+        ],
+        "non_half_values": [
+          6.9,
+          6.8,
+          6.7,
+          6.6,
+          6.4,
+          6.3,
+          6.2,
+          6.1,
+          5.9,
+          5.8,
+          5.7,
+          5.6
+        ],
+        "step_sizes": [
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.2,
+          -0.1
+        ],
+        "max_step": 0.2
+      },
+      "smooth": {
+        "leaflet_fractional_zoom_seen": true,
+        "naver_integer_zoom_only": false
+      },
+      "burst_raf": {
+        "touchmove_events": 90,
+        "map_updates": 8,
+        "first_update_ms": 55473,
+        "zoom_before": "5",
+        "zoom_after": "5.7",
+        "updates_far_below_events": true
+      },
+      "sequential_two_finger": {
+        "lng_delta": -2.97652,
+        "moved": true,
+        "page_stayed": true
+      },
+      "scroll_after_gesture": {
+        "scrollY": 247,
+        "page_scrolled": true,
+        "center_unchanged": true
+      },
+      "zoom_buttons": {
+        "before": "5.7",
+        "after_plus": "6.7",
+        "after_minus": "5.7",
+        "plus_changed": true,
+        "minus_changed": true
+      },
+      "pin_tap": {
+        "found": true,
+        "kind": ".leaflet-marker-icon",
+        "x": 277,
+        "y": 376,
+        "popup": true,
+        "detail": true,
+        "detailText": "쌀언니과자점\n        🌾 글루텐프리\n      "
+      }
+    },
+    "osm": {
+      "mode": "osm",
+      "engine": "leaflet",
+      "active_mode": "osm",
+      "one_finger_vertical": {
+        "scrollY_before": 0,
+        "scrollY_after": 244,
+        "page_scrolled": true,
+        "center_unchanged": true
+      },
+      "two_finger_pan": {
+        "right": {
+          "before": [
+            36.00217,
+            127.75297
+          ],
+          "after": [
+            36.00467,
+            125.1123
+          ],
+          "delta_axis": -2.64067,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.0025,
+          "other_stable": true,
+          "page_stayed": true
+        },
+        "left": {
+          "before": [
+            36.00467,
+            125.1123
+          ],
+          "after": [
+            36.00217,
+            127.75297
+          ],
+          "delta_axis": 2.64067,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": -0.0025,
+          "other_stable": true,
+          "page_stayed": true
+        },
+        "down": {
+          "before": [
+            36.00217,
+            127.75297
+          ],
+          "after": [
+            37.9182,
+            127.74902
+          ],
+          "delta_axis": 1.91603,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": -0.00395,
+          "other_stable": true,
+          "page_stayed": true
+        },
+        "up": {
+          "before": [
+            37.9182,
+            127.74902
+          ],
+          "after": [
+            36.00217,
+            127.75297
+          ],
+          "delta_axis": -1.91603,
+          "moved": true,
+          "direction_ok": true,
+          "other_delta": 0.00395,
+          "other_stable": true,
+          "page_stayed": true
+        }
+      },
+      "pinch": {
+        "zoom_before": "6",
+        "zoom_after_in": "6.9",
+        "zoom_after_out": "5",
+        "zoom_in_ok": true,
+        "zoom_out_ok": true
+      },
+      "zoom_values_in": {
+        "count": 9,
+        "values": [
+          6.1,
+          6.2,
+          6.3,
+          6.4,
+          6.5,
+          6.6,
+          6.7,
+          6.8,
+          6.9
+        ],
+        "non_half_values": [
+          6.1,
+          6.2,
+          6.3,
+          6.4,
+          6.6,
+          6.7,
+          6.8,
+          6.9
+        ],
+        "step_sizes": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        "max_step": 0.1
+      },
+      "zoom_values_out": {
+        "count": 19,
+        "values": [
+          6.9,
+          6.8,
+          6.7,
+          6.6,
+          6.5,
+          6.4,
+          6.3,
+          6.2,
+          6.1,
+          6.0,
+          5.9,
+          5.8,
+          5.7,
+          5.6,
+          5.5,
+          5.4,
+          5.3,
+          5.1,
+          5.0
+        ],
+        "non_half_values": [
+          6.9,
+          6.8,
+          6.7,
+          6.6,
+          6.4,
+          6.3,
+          6.2,
+          6.1,
+          5.9,
+          5.8,
+          5.7,
+          5.6
+        ],
+        "step_sizes": [
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.2,
+          -0.1
+        ],
+        "max_step": 0.2
+      },
+      "smooth": {
+        "leaflet_fractional_zoom_seen": true,
+        "naver_integer_zoom_only": false
+      },
+      "burst_raf": {
+        "touchmove_events": 90,
+        "map_updates": 8,
+        "first_update_ms": 88572,
+        "zoom_before": "5",
+        "zoom_after": "5.7",
+        "updates_far_below_events": true
+      },
+      "sequential_two_finger": {
+        "lng_delta": -2.98667,
+        "moved": true,
+        "page_stayed": true
+      },
+      "scroll_after_gesture": {
+        "scrollY": 252,
+        "page_scrolled": true,
+        "center_unchanged": true
+      },
+      "zoom_buttons": {
+        "before": "5.7",
+        "after_plus": "6.7",
+        "after_minus": "5.7",
+        "plus_changed": true,
+        "minus_changed": true
+      },
+      "pin_tap": {
+        "found": true,
+        "kind": ".leaflet-marker-icon",
+        "x": 277,
+        "y": 376,
+        "popup": true,
+        "detail": true,
+        "detailText": "쌀언니과자점\n        🌾 글루텐프리\n      "
+      }
+    }
+  },
+  "cache": "rice-map-v24",
+  "places": "76곳 표시 중",
+  "rows": 76,
+  "overflow_x": false,
+  "console_errors": [],
+  "console_error_count": 0
+}
