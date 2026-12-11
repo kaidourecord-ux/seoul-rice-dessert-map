@@ -314,6 +314,16 @@
       touch-action: manipulation;
     }
     .zoom-btn:active { background: var(--accent-soft); }
+    /* ‘지도 이동’ 토글 — 켜져 있으면 강조 색으로 현재 상태가 바로 보이게 */
+    .move-btn { display: inline-flex; align-items: center; gap: 3px; }
+    .move-btn .mv-ico { font-size: 12px; line-height: 1; }
+    .zoom-btn.move-btn.on,
+    .zoom-btn.move-btn.on:active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 1px 6px rgba(85, 107, 72, 0.4);
+    }
 
     /* ---------- 실제 지도 (Leaflet) ---------- */
     .map-viewport {
@@ -332,13 +342,6 @@
     }
 
     /* ---------- 지도 엔진 (네이버 / 구글·OSM) ---------- */
-    /* 두 손가락 확대·축소용 층 — 여기에만 transform을 걸어 지도 SDK가 컨테이너 크기를 잘못 재지 않게 합니다 */
-    .map-scale-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      transform-origin: 0 0;
-    }
     #naverMap {
       position: absolute;
       inset: 0;
@@ -472,6 +475,16 @@
       font-family: inherit;
     }
     #map.leaflet-container { touch-action: pan-y !important; }
+
+    /* ---------- ‘지도 이동’ 모드: 지도 영역만 손가락 이동·핀치를 받고 페이지는 멈춤 ---------- */
+    .map-viewport.map-move { touch-action: none; }
+    .map-viewport.map-move #naverMap,
+    .map-viewport.map-move #naverMap div,
+    .map-viewport.map-move #naverMap span,
+    .map-viewport.map-move #naverMap img,
+    .map-viewport.map-move #map,
+    .map-viewport.map-move #map.leaflet-container { touch-action: none !important; }
+    .map-viewport.map-move { -webkit-user-select: none; user-select: none; }
     #map .leaflet-tile-pane { transition: filter 0.25s ease; }
     #map.map-dark .leaflet-tile-pane {
       filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) saturate(0.32) grayscale(0.15);
@@ -1376,7 +1389,7 @@
     }
 
     /* --- 지도 카드: 크롬을 줄이고 지도를 위로 --- */
-    :root .map-header { padding: 8px 12px; border-bottom: 1px dashed var(--line); gap: 6px; }
+    :root .map-header { padding: 8px 12px; border-bottom: 1px dashed var(--line); gap: 4px; }
     :root #mapTitle {
       white-space: nowrap;
       overflow: hidden;
@@ -1384,11 +1397,11 @@
       min-width: 0;
       font-size: 12.5px;
     }
-    :root .zoom-btns { gap: 5px; flex: none; }
+    :root .zoom-btns { gap: 4px; flex: none; }
     :root .zoom-btn {
-      min-width: 36px;
+      min-width: 34px;
       min-height: 36px;
-      padding: 6px 8px;
+      padding: 6px 7px;
       font-size: 12.5px;
       border-radius: 10px;
       white-space: nowrap;
@@ -1396,6 +1409,8 @@
     :root .legend-btn { padding: 6px; font-size: 14px; }
     :root #fitBtn .fit-full { display: none; }
     :root #fitBtn .fit-short { display: inline; }
+    :root #moveBtn .mv-full { display: none; }
+    :root #moveBtn .mv-short { display: inline; }
     :root .mode-switch { left: 10px; right: auto; }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) .mode-switch { background: rgba(34, 29, 24, 0.94); }
@@ -1875,6 +1890,7 @@
         <div class="map-header">
           <span id="mapTitle">🗺️ 전국 쌀디저트 핀</span>
           <div class="zoom-btns">
+            <button class="zoom-btn move-btn" type="button" id="moveBtn" aria-pressed="false" aria-label="지도 이동 켜기 — 손가락으로 지도를 옮기고 확대할 수 있어요" title="지도를 손가락으로 옮기고 두 손가락으로 확대하려면 누르세요"><span class="mv-ico" aria-hidden="true">🖐</span><span class="mv-full">지도 이동</span><span class="mv-short">이동</span></button>
             <button class="zoom-btn legend-btn" type="button" id="legendBtn" aria-expanded="false" aria-label="지도 안내 보기" title="지도 안내 보기">ⓘ</button>
             <button class="zoom-btn" type="button" id="zoomOutBtn" aria-label="지도 축소">－</button>
             <button class="zoom-btn" type="button" id="zoomInBtn" aria-label="지도 확대">＋</button>
@@ -1882,11 +1898,9 @@
           </div>
         </div>
         <div class="map-viewport" id="mapViewport">
-          <!-- 두 손가락 확대·축소는 이 층에 CSS transform만 걸어 GPU로 그립니다 (지도 SDK는 건드리지 않음) -->
-          <div class="map-scale-layer" id="mapScaleLayer">
-            <div id="map" role="region" aria-label="전국 쌀디저트 가게 지도 — 한 손가락으로 스크롤, 두 손가락으로 이동·확대"></div>
-            <div id="naverMap" role="region" aria-label="네이버 지도 — 한 손가락으로 스크롤, 두 손가락으로 이동·확대"></div>
-          </div>
+          <!-- 지도는 ‘지도 이동’ 버튼을 켜면 순정 손가락 이동·핀치가, 끄면 페이지 스크롤이 동작합니다 -->
+          <div id="map" role="region" aria-label="전국 쌀디저트 가게 지도 — 위아래로 밀면 페이지 스크롤, ‘지도 이동’ 버튼으로 지도 이동·확대"></div>
+          <div id="naverMap" role="region" aria-label="네이버 지도 — 위아래로 밀면 페이지 스크롤, ‘지도 이동’ 버튼으로 지도 이동·확대"></div>
           <div class="mode-switch" id="mapModeSwitch" role="tablist" aria-label="지도 모드 바꾸기">
             <button class="mode-btn on" type="button" role="tab" data-mode="naver" aria-selected="true" aria-label="네이버 지도"><span class="mki">N</span>네이버</button>
             <button class="mode-btn" type="button" role="tab" data-mode="google" aria-selected="false" aria-label="구글 지도"><span class="mki">G</span>구글</button>
@@ -1894,7 +1908,7 @@
           </div>
           <div class="mode-notice" id="modeNotice" hidden></div>
           <div class="map-fallback" id="mapFallback" hidden></div>
-          <div class="map-hint" id="mapHint">한 손가락은 스크롤 · 두 손가락으로 지도 이동·확대</div>
+          <div class="map-hint" id="mapHint">지도를 옮기려면 위 ‘지도 이동’을 눌러요</div>
         </div>
         <div class="legend">
           <span id="legendCluster">숫자 핀은 가게가 모인 곳 (눌러서 펼치기)</span>
@@ -2307,15 +2321,29 @@
 
     function updateMapMode() {
       const national = isNational();
-      const title = document.getElementById("mapTitle");
-      if (title) {
-        title.textContent = national
-          ? (activeArea === "all" ? "🗺️ 전국 쌀디저트 핀" : "🗺️ " + activeArea + " 쌀디저트 핀")
-          : "🗺️ 서울 쌀디저트 핀";
-      }
+      mapTitleArea = national ? (activeArea === "all" ? "전국" : activeArea) : "서울";
+      setMapTitle(mapTitleArea);
       if (map) setTimeout(() => map.invalidateSize(), 60);
       if (naverMap) setTimeout(() => { try { naverMap.refresh(); } catch (e) {} }, 60);
     }
+
+    /* 지도 카드 제목 — 폭이 모자라면 ‘🗺️ 전국’과 ‘쌀디저트 핀’을 차례로 덜어냅니다.
+       (‘지도 이동’ 버튼이 들어가 좁은 폰에서는 제목이 잘리지 않게) */
+    let mapTitleArea = "전국";
+    function setMapTitle(area) {
+      const title = document.getElementById("mapTitle");
+      if (!title) return;
+      const cands = ["🗺️ " + area + " 쌀디저트 핀", "🌾 쌀디저트 핀", area];
+      for (const text of cands) {
+        title.textContent = text;
+        if (title.scrollWidth <= title.clientWidth) return;
+      }
+    }
+    let titleResizeTimer = null;
+    window.addEventListener("resize", () => {
+      if (titleResizeTimer) clearTimeout(titleResizeTimer);
+      titleResizeTimer = setTimeout(() => setMapTitle(mapTitleArea), 180);
+    });
 
     function getFiltered() {
       return allPlaces().filter(s => {
@@ -2498,9 +2526,9 @@
         attributionControl: true,
         zoomSnap: 0.1,
         zoomDelta: 1,
-        /* 확대·이동은 bindTwoFingerGestures가 두 손가락만 받아 직접 처리 (한 손가락은 페이지 스크롤) */
-        touchZoom: false,
-        dragging: !HAS_TOUCH,
+        /* 터치 기기는 스크롤 모드로 시작(손가락 이동·핀치 꺼짐). ‘지도 이동’ 버튼을 켜면 applyMapMoveMode가 켭니다 */
+        touchZoom: mapMoveMode,
+        dragging: mapMoveMode,
         tap: true,
         worldCopyJump: true
       });
@@ -2529,343 +2557,62 @@
     }
 
     /* =========================================================
-       두 손가락 지도 이동·확대 (네이버·구글·기본 3모드 공통, 직접 처리)
+       지도 이동 모드 (v26) — ‘지도 이동’ 버튼 하나로 전환
        ---------------------------------------------------------
-       · 한 손가락: 아무것도 막지 않아 브라우저 기본 세로 스크롤이 그대로 동작 (지도는 그대로)
-       · 두 손가락: 브라우저 스크롤·전체 확대를 막고(preventDefault), 한 제스처에서
-                   ① 중간점이 움직인 만큼 지도를 그 자리에서 이동(pan)
-                   ② 두 손가락 사이 거리 변화만큼 확대·축소(pinch)를 함께 처리
-       · 부드러움(v25): 확대·축소는 제스처 중에 지도 엔진에 시키지 않고 지도 컨테이너에
-                       CSS transform(translate3d + scale)만 걸어 GPU로 그립니다(1px 단위 연속 배율).
-                       네이버 지도의 정수 줌 단계에 갇히지 않아 60fps로 미끄러집니다.
-                       이동은 지도 엔진의 중심 이동으로 처리해 지도가 화면 밖으로 비지 않습니다.
-                       배율이 2배를 넘어서면 지도 엔진의 줌 단계를 한 번만 옮겨 다시 선명하게 합니다.
-       · 손을 뗀 순간: transform을 걷어 내고 최종 중심·줌(네이버 정수, Leaflet 0.1)을 한 번만
-                       반영한 뒤, 스냅되며 생기는 배율 차이를 170ms 동안 부드럽게 정착시킵니다.
+       · 기본(스크롤 모드): 지도는 손가락을 따라가지 않습니다. 지도를 위아래로 밀면 페이지가
+                            부드럽게 스크롤되고, 핀·말풍선 터치는 그대로 동작합니다.
+       · ‘지도 이동’을 켜면(이동 모드): 지도 영역의 touch-action을 none으로 바꾸고, 각 지도 SDK의
+                            순정 손가락 이동·핀치 확대를 그대로 켭니다.
+                            (네이버 draggable·pinchZoom / 구글·기본 dragging·touchZoom)
+                            버튼을 한 번 더 누르면 다시 스크롤 모드로 돌아옵니다.
+       · 데스크톱(마우스)은 처음부터 이동 모드로 시작합니다.
        ========================================================= */
-    /* 지도 중심이 머무는 국내 범위 (두 손가락 이동으로 나라 밖으로 나가지 않게) */
+    /* 지도 중심이 머무는 국내 범위 (지도가 나라 밖으로 나가지 않게) */
     const KR_BOX = { minLat: 33.0, maxLat: 38.9, minLng: 124.5, maxLng: 131.0 };
-    function clampLat(v) { return Math.max(KR_BOX.minLat, Math.min(KR_BOX.maxLat, v)); }
-    function clampLng(v) { return Math.max(KR_BOX.minLng, Math.min(KR_BOX.maxLng, v)); }
-    /* 화면 배율이 이 범위를 벗어나면 지도 엔진의 줌 단계를 한 번 옮깁니다 (s = 화면 배율) */
-    const STEP_LO = 0.95;
-    const STEP_HI = 1.95;
-    const twoFinger = {
-      active: false,
-      owner: null,        // "naver" | "leaflet"
-      el: null,           // transform을 거는 지도 컨테이너
-      box: null,          // 제스처 시작 시점의 컨테이너 크기·위치 (변형 전)
-      startZoom: 0,       // 시작 시점의 지도 줌 (시야 줌의 기준)
-      engZoom: 0,         // 지금 지도 엔진이 그려 둔 줌 (제스처 중 단계적으로 바뀜)
-      visZoom: 0,         // 손가락이 가리키는 시야 줌 (연속값)
-      minZoom: 6,
-      maxZoom: 19,
-      startDist: 1,
-      startMidX: 0,
-      startMidY: 0,       // 시작 중간점 (컨테이너 기준)
-      midX: 0,
-      midY: 0,            // 마지막 중간점 (컨테이너 기준)
-      scale: 1,           // 지금 화면에 걸린 CSS 배율
-      anchor: null,       // 시작 중간점 아래에 있던 지도 좌표
-      scrollY: 0,
-      raf: 0,             // 예약된 requestAnimationFrame id (0 = 없음)
-      pending: null       // 다음 프레임에 반영할 마지막 손가락 위치·거리
-    };
-    /* 손을 뗀 뒤 스냅 배율을 되돌리는 짧은 정착 애니메이션 */
-    const settle = { el: null, timer: 0 };
 
-    /* 지금 화면에 떠 있는 지도 엔진 */
-    function activeEngine() {
-      if (mapMode === "naver" && naverMap) return "naver";
-      if (map) return "leaflet";
-      return null;
-    }
+    /* 지금 ‘지도 이동’ 모드인가 — 터치 기기는 스크롤 모드로 시작, 데스크톱은 바로 이동 */
+    let mapMoveMode = !HAS_TOUCH;
 
-    function engineEl(engine) {
-      return document.getElementById(engine === "naver" ? "naverMap" : "map");
-    }
-
-    function mapBox(engine) {
-      const el = engineEl(engine);
-      if (!el) return null;
-      const r = el.getBoundingClientRect();
-      if (r.width < 2 || r.height < 2) return null;
-      return {
-        left: r.left, top: r.top, w: r.width, h: r.height,
-        cx: r.left + r.width / 2, cy: r.top + r.height / 2
-      };
-    }
-
-    /* 화면에 닿은 두 손가락의 중간점과 사이 거리 */
-    function fingerInfo(e) {
-      const t = e.touches;
-      if (!t || t.length < 2) return null;
-      const a = t[0], b = t[1];
-      return {
-        x: (a.clientX + b.clientX) / 2,
-        y: (a.clientY + b.clientY) / 2,
-        dist: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY))
-      };
-    }
-
-    /* 지도 컨테이너에 걸어 둔 transform·정착 애니메이션을 걷어 냅니다 */
-    function clearGestureTransform(el) {
-      const target = el || settle.el;
-      clearTimeout(settle.timer);
-      settle.timer = 0;
-      settle.el = null;
-      if (!target) return;
-      target.style.transition = "none";
-      target.style.transform = "";
-      target.style.transformOrigin = "";
-      target.style.willChange = "";
-    }
-
-    /* 컨테이너 좌표(ox, oy)에 있는 지도 좌표 (지금 엔진 화면 기준) */
-    function latLngAtOffset(engine, box, ox, oy) {
-      try {
-        if (engine === "naver" && naverMap) {
-          const proj = naverMap.getProjection();
-          const cOff = proj.fromCoordToOffset(naverMap.getCenter());
-          return proj.fromOffsetToCoord(
-            new naver.maps.Point(cOff.x + (ox - box.w / 2), cOff.y + (oy - box.h / 2)));
-        }
-        if (map) return map.containerPointToLatLng([ox, oy]);
-      } catch (err) {}
-      return null;
-    }
-
-    /* 지도 중심 표시(검증·상태 저장용) */
-    function markView(engine) {
-      const el = engineEl(engine);
-      let lat = null, lng = null, z = null;
-      try {
-        if (engine === "naver" && naverMap) {
-          const c = naverMap.getCenter();
-          lat = c.lat(); lng = c.lng(); z = naverMap.getZoom();
-        } else if (map) {
-          const c = map.getCenter();
-          lat = c.lat; lng = c.lng; z = map.getZoom();
-        }
-      } catch (err) { return; }
-      if (lat == null) return;
-      mapView.lat = clampLat(lat);
-      mapView.lng = clampLng(lng);
-      if (engine !== "naver") mapView.zoom = z;
-      if (el) {
-        el.dataset.center = mapView.lat.toFixed(5) + "," + mapView.lng.toFixed(5);
-        el.dataset.zoom = String(z);
-      }
-    }
-
-    /* 중간점(clientX, clientY) 아래에 anchor가 오도록 중심을 옮기고, 줌을 맞춥니다.
-       반환값: 지도 엔진이 실제로 받아들인 줌 */
-    function gestureApply(engine, box, anchor, clientX, clientY, zoom) {
-      if (!anchor) return null;
-      try {
-        if (engine === "naver" && naverMap) {
-          /* 네이버 지도는 정수 줌만 받으므로 가장 가까운 정수로 한 번만 적용 */
-          const targetZoom = Math.max(6, Math.min(19, Math.round(zoom)));
-          if (naverMap.getZoom() !== targetZoom) naverMap.setZoom(targetZoom);
-          const proj = naverMap.getProjection();
-          const aOff = proj.fromCoordToOffset(anchor);
-          const target = new naver.maps.Point(aOff.x - (clientX - box.cx), aOff.y - (clientY - box.cy));
-          const ll = proj.fromOffsetToCoord(target);
-          naverMap.setCenter(new naver.maps.LatLng(clampLat(ll.lat()), clampLng(ll.lng())));
-          markView(engine);
-          return targetZoom;
-        }
-        if (map) {
-          /* Leaflet은 zoomSnap 0.1 단계까지 소수 줌을 받습니다 */
-          const z = Math.round(Math.max(5, Math.min(19, zoom)) * 10) / 10;
-          const size = map.getSize();
-          const p = map.project(anchor, z);
-          const center = map.unproject(
-            p.add([size.x / 2 - (clientX - box.left), size.y / 2 - (clientY - box.top)]), z);
-          map.setView([clampLat(center.lat), clampLng(center.lng)], z, { animate: false, reset: false });
-          markView(engine);
-          return z;
-        }
-      } catch (err) {}
-      return null;
-    }
-
-    function startTwoFinger(e) {
-      const engine = activeEngine();
-      if (!engine) return false;
-      const el = engineEl(engine);
-      const layer = document.getElementById("mapScaleLayer") || el;
-      const f = fingerInfo(e);
-      if (!el || !f) return false;
-      /* 앞선 제스처의 정착 애니메이션이 남아 있으면 먼저 걷어 내고 크기를 잽니다 */
-      clearGestureTransform(layer);
-      const box = mapBox(engine);
-      if (!box) return false;
-      const baseZoom = engine === "naver" ? naverMap.getZoom() : map.getZoom();
-      twoFinger.active = true;
-      twoFinger.owner = engine;
-      /* 확대·축소는 이 층에만 CSS transform을 겁니다 (지도 SDK는 자기 크기를 그대로 봄) */
-      twoFinger.el = layer;
-      twoFinger.box = box;
-      twoFinger.startZoom = baseZoom == null ? 7 : baseZoom;
-      twoFinger.engZoom = twoFinger.startZoom;
-      twoFinger.visZoom = twoFinger.startZoom;
-      twoFinger.minZoom = engine === "naver" ? 6 : 5;
-      twoFinger.maxZoom = 19;
-      twoFinger.startDist = Math.max(1, f.dist);
-      twoFinger.startMidX = f.x - box.left;
-      twoFinger.startMidY = f.y - box.top;
-      twoFinger.midX = twoFinger.startMidX;
-      twoFinger.midY = twoFinger.startMidY;
-      twoFinger.scale = 1;
-      twoFinger.scrollY = window.scrollY || 0;
-      twoFinger.raf = 0;
-      twoFinger.pending = null;
-      twoFinger.anchor = latLngAtOffset(engine, box, twoFinger.startMidX, twoFinger.startMidY);
-      /* 확대·축소를 GPU 레이어에서 그리도록 준비 (층 왼쪽 위를 기준으로 계산) */
-      layer.style.transition = "none";
-      layer.style.transformOrigin = "0 0";
-      layer.style.willChange = "transform";
-      return true;
-    }
-
-    /* 한 프레임 반영: 확대·축소는 CSS transform(컨테이너 중심 기준), 이동은 지도 엔진 중심 이동 */
-    function applyTwoFingerFrame(f) {
-      const box = twoFinger.box, el = twoFinger.el;
-      if (!box || !el) return;
-      const mx = f.x - box.left;
-      const my = f.y - box.top;
-      twoFinger.midX = mx;
-      twoFinger.midY = my;
-
-      /* 손가락이 가리키는 시야 줌 — 단계 반올림 없이 연속값 (한계 안으로) */
-      const rawZoom = twoFinger.startZoom + Math.log2(f.dist / twoFinger.startDist);
-      const visZoom = Math.max(twoFinger.minZoom, Math.min(twoFinger.maxZoom, rawZoom));
-      twoFinger.visZoom = visZoom;
-
-      /* 화면 배율이 너무 커지거나 작아지면 엔진의 줌 단계를 한 번만 옮겨 선명하게 되돌립니다 */
-      let s = Math.pow(2, visZoom - twoFinger.engZoom);
-      if (s > STEP_HI || s < STEP_LO) {
-        const z = Math.max(twoFinger.minZoom,
-          Math.min(twoFinger.maxZoom, twoFinger.engZoom + (s > STEP_HI ? 1 : -1)));
-        if (z !== twoFinger.engZoom) {
-          twoFinger.engZoom = z;
-          s = Math.pow(2, visZoom - twoFinger.engZoom);
-        }
-      }
-      twoFinger.scale = s;
-
-      /* 배율 s는 컨테이너 중심을 기준으로 걸리므로, 그 배율을 되돌린 자리에 anchor를 두면
-         화면에서는 손가락 중간점 아래에 정확히 남습니다 */
-      const ax = box.w / 2 + (mx - box.w / 2) / s;
-      const ay = box.h / 2 + (my - box.h / 2) / s;
-      gestureApply(twoFinger.owner, box, twoFinger.anchor, ax + box.left, ay + box.top, twoFinger.engZoom);
-
-      /* 지도 컨테이너를 GPU로 확대·축소 */
-      const cx = (box.w / 2).toFixed(1), cy = (box.h / 2).toFixed(1);
-      el.style.transform = "translate3d(" + cx + "px," + cy + "px,0) scale(" + s.toFixed(4) +
-        ") translate3d(-" + cx + "px,-" + cy + "px,0)";
-    }
-
-    /* 제스처를 마치고, 마지막 화면 상태를 지도 엔진에 딱 한 번 반영합니다 */
-    function finishTwoFinger() {
-      if (!twoFinger.active) return;
-      const st = twoFinger;
-      st.active = false;
-      st.pending = null;
-      if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
-      const engine = st.owner, box = st.box, el = st.el;
-      st.owner = null;
-      if (!engine || !box || !el) return;
-
-      /* 걸어 둔 배율을 걷어 냅니다 (같은 프레임 안에서 다시 걸기 때문에 깜빡이지 않습니다) */
-      const s = st.scale || 1;
-      el.style.transition = "none";
-      el.style.transform = "";
-
-      const visZoom = Math.max(st.minZoom, Math.min(st.maxZoom, st.visZoom || st.startZoom));
-      const applied = gestureApply(engine, box, st.anchor, st.midX + box.left, st.midY + box.top, visZoom);
-      st.box = null;
-      st.el = null;
-      st.anchor = null;
-      if (applied == null) { clearGestureTransform(el); return; }
-
-      /* 엔진이 받아들인 줌과 화면 배율의 차이만큼을 170ms 동안 부드럽게 정착시킵니다 */
-      const r = Math.pow(2, visZoom - applied);
-      if (Math.abs(r - 1) > 0.004) {
-        const cx = (box.w / 2).toFixed(1), cy = (box.h / 2).toFixed(1);
-        el.style.transition = "none";
-        el.style.willChange = "transform";
-        el.style.transform = "translate3d(" + cx + "px," + cy + "px,0) scale(" + r.toFixed(4) +
-          ") translate3d(-" + cx + "px,-" + cy + "px,0)";
-        void el.offsetWidth;   /* 방금 건 배율을 먼저 확정한 뒤 */
-        el.style.transition = "transform 170ms cubic-bezier(0.22, 0.61, 0.36, 1)";
-        el.style.transform = "translate3d(" + cx + "px," + cy + "px,0) scale(1) translate3d(-" + cx + "px,-" + cy + "px,0)";
-        settle.el = el;
-        clearTimeout(settle.timer);
-        settle.timer = setTimeout(() => {
-          if (settle.el === el) clearGestureTransform(el);
-        }, 220);
-      } else {
-        clearGestureTransform(el);
-      }
-    }
-
-    function bindTwoFingerGestures() {
+    /* 버튼 표시·지도 SDK 옵션·touch-action을 지금 모드에 맞춥니다 */
+    function applyMapMoveMode() {
       const vp = document.getElementById("mapViewport");
-      if (!vp || vp.dataset.twoFingerBound === "1") return;
-      vp.dataset.twoFingerBound = "1";
-      /* 두 손가락 제스처는 우리가 직접 처리하므로, 지도 SDK가 터치를 보지 못하게 막습니다.
-         (네이버 지도는 자기 방식으로 제스처를 기억했다가 손을 뗄 때 줌을 되돌립니다) */
-      let multiSeq = false;
+      if (vp) vp.classList.toggle("map-move", mapMoveMode);
+      if (typeof naverMap !== "undefined" && naverMap) {
+        try { naverMap.setOptions({ draggable: mapMoveMode, pinchZoom: mapMoveMode }); } catch (e) {}
+      }
+      if (typeof map !== "undefined" && map) {
+        try {
+          if (mapMoveMode) { map.dragging.enable(); map.touchZoom.enable(); }
+          else { map.dragging.disable(); map.touchZoom.disable(); }
+        } catch (e) {}
+      }
+      updateMoveModeUI();
+    }
 
-      /* 두 번째 손가락이 닿는 즉시 브라우저 스크롤을 막습니다 (한 손가락은 그대로 통과) */
-      vp.addEventListener("touchstart", e => {
-        if (!e.touches || e.touches.length < 2) return;
-        e.preventDefault();
-        e.stopPropagation();
-        multiSeq = true;
-        if (!twoFinger.active) startTwoFinger(e);
-      }, { passive: false, capture: true });
+    function updateMoveModeUI() {
+      const btn = document.getElementById("moveBtn");
+      if (!btn) return;
+      btn.classList.toggle("on", mapMoveMode);
+      btn.setAttribute("aria-pressed", mapMoveMode ? "true" : "false");
+      btn.setAttribute("aria-label", mapMoveMode
+        ? "지도 이동 켜짐 — 누르면 스크롤 모드로 돌아갑니다"
+        : "지도 이동 켜기 — 손가락으로 지도를 옮기고 확대할 수 있어요");
+      btn.title = mapMoveMode
+        ? "다시 누르면 스크롤 모드로 돌아갑니다"
+        : "지도를 손가락으로 옮기고 두 손가락으로 확대하려면 누르세요";
+      btn.innerHTML = mapMoveMode
+        ? '<span class="mv-ico" aria-hidden="true">🖐</span><span class="mv-full">이동 중</span><span class="mv-short">이동 중</span>'
+        : '<span class="mv-ico" aria-hidden="true">🖐</span><span class="mv-full">지도 이동</span><span class="mv-short">이동</span>';
+      setMapTitle(mapTitleArea);
+    }
 
-      vp.addEventListener("touchmove", e => {
-        if (!e.touches || e.touches.length < 2) {
-          /* 손가락이 하나만 남으면 제스처를 마무리 → 다음 한 손가락은 페이지 스크롤 */
-          if (twoFinger.active) finishTwoFinger();
-          return;
-        }
-        e.preventDefault();
-        e.stopPropagation();
-        multiSeq = true;
-        if (!twoFinger.active && !startTwoFinger(e)) return;
-        const f = fingerInfo(e);
-        if (!f) return;
-        /* 손가락 이벤트는 초당 수십 번 오므로 마지막 값만 저장해 두고, 프레임당 한 번만 반영 */
-        twoFinger.pending = { x: f.x, y: f.y, dist: f.dist };
-        if (!twoFinger.raf) {
-          twoFinger.raf = requestAnimationFrame(() => {
-            twoFinger.raf = 0;
-            const p = twoFinger.pending;
-            if (!p || !twoFinger.active) return;
-            applyTwoFingerFrame(p);
-            /* 두 손가락으로 조작하는 동안 페이지가 같이 스크롤되지 않게 위치 고정 */
-            if (Math.abs((window.scrollY || 0) - twoFinger.scrollY) > 1) {
-              window.scrollTo(0, twoFinger.scrollY);
-            }
-          });
-        }
-      }, { passive: false, capture: true });
-
-      const release = e => {
-        if (!e.touches || e.touches.length < 2) {
-          /* 두 손가락으로 시작한 터치의 끝도 SDK에 알리지 않습니다 */
-          if (multiSeq) e.stopPropagation();
-          if (twoFinger.active) finishTwoFinger();
-          if (!e.touches || e.touches.length === 0) multiSeq = false;
-        }
-      };
-      vp.addEventListener("touchend", release, { passive: false, capture: true });
-      vp.addEventListener("touchcancel", release, { passive: false, capture: true });
+    function toggleMapMoveMode() {
+      mapMoveMode = !mapMoveMode;
+      applyMapMoveMode();
+      if (mapMoveMode) {
+        showModeNotice("지도를 손가락으로 옮기고 두 손가락으로 확대할 수 있어요. ‘이동 중’ 버튼을 다시 누르면 스크롤로 돌아갑니다.");
+        hideMapHint();
+      }
     }
 
     /* 지도 중심 한계 — 화면 절반 크기만큼 넓혀 두면 중심이 국내 범위(KR_BOX) 안에서 움직입니다 */
@@ -3107,9 +2854,11 @@
       const zin = document.getElementById("zoomInBtn");
       const zout = document.getElementById("zoomOutBtn");
       const fit = document.getElementById("fitBtn");
+      const mv = document.getElementById("moveBtn");
       if (zin) zin.onclick = () => zoomActive(1);
       if (zout) zout.onclick = () => zoomActive(-1);
       if (fit) fit.onclick = () => fitFilteredBounds(true);
+      if (mv) mv.onclick = toggleMapMoveMode;
     }
 
     /* =========================================================
@@ -3322,13 +3071,11 @@
     function setMapMode(mode, opts) {
       opts = opts || {};
       if (MAP_MODES.indexOf(mode) < 0) mode = "naver";
-      /* 제스처·정착 애니메이션 도중에 모드를 바꾸면 배율이 남지 않게 정리합니다 */
-      if (twoFinger.active) finishTwoFinger();
-      clearGestureTransform(document.getElementById("mapScaleLayer"));
       const prev = mapMode;
       const engineUp = (mode === "naver" && naverMap) || (mode !== "naver" && map);
       if (prev === mode && engineUp) {
         updateModeSwitchUI();
+        applyMapMoveMode();
         return;
       }
       captureView();
@@ -3349,6 +3096,7 @@
       }
       updateMapMode();
       renderAll();
+      applyMapMoveMode();
       if (prev !== mode) {
         setTimeout(() => {
           if (mapMode === "naver" && naverMap) applyViewToNaver(mapView, true);
@@ -3373,8 +3121,6 @@
     }
 
     function zoomActive(delta) {
-      /* 손을 뗀 직후의 정착 애니메이션이 남아 있으면 먼저 정리 */
-      if (settle.el) clearGestureTransform(settle.el);
       if (mapMode === "naver" && naverMap) {
         const cur = naverMap.getZoom();
         const z = (cur == null ? 7 : Math.round(cur)) + delta;
@@ -3514,8 +3260,6 @@
     }
 
     function onNaverIdle() {
-      /* 두 손가락 제스처 중에는 엔진이 부르는 idle을 잠시 무시 (핀 재배치로 끊기지 않게) */
-      if (twoFinger.active) return;
       captureNaverView();
       if (mapMode !== "naver" || !naverMap) return;
       const z = naverMap.getZoom();
@@ -4097,18 +3841,9 @@
 
     if ("serviceWorker" in navigator &&
         (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-      /* 새 서비스워커가 제어를 넘겨받으면 한 번만 새로고침해 최신 화면을 보여 줍니다.
-         (첫 설치 때는 그대로 두고, 예전 캐시를 쓰던 방문자만 새 화면을 받습니다.
-          sessionStorage 표시로 무한 새로고침을 막습니다) */
-      const hadController = !!navigator.serviceWorker.controller;
-      let swReloaded = false;
-      try { swReloaded = sessionStorage.getItem("rice_sw_reload") === "1"; } catch (e) {}
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (swReloaded || !hadController) return;
-        swReloaded = true;
-        try { sessionStorage.setItem("rice_sw_reload", "1"); } catch (e) {}
-        location.reload();
-      });
+      /* 새 버전은 다음 방문·수동 새로고침에서 자연스럽게 쓰입니다.
+         (v26부터는 제어가 바뀌어도 페이지를 강제로 다시 불러오지 않습니다 —
+          스플래시가 처음 화면에서 또 뜨던 원인이었습니다) */
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").then(reg => {
           if (reg.waiting) { try { reg.waiting.postMessage({ type: "SKIP_WAITING" }); } catch (e) {} }
@@ -4189,7 +3924,9 @@
       }
       buildModeSwitch();
       bindMapButtons();
-      bindTwoFingerGestures();
+      /* 데스크톱은 마우스로 바로 끌 수 있으니 안내 문구를 바꿔 둡니다 */
+      const hintEl = document.getElementById("mapHint");
+      if (hintEl && !HAS_TOUCH) hintEl.textContent = "마우스로 끌어 지도를 옮길 수 있어요";
       hintTimer = setTimeout(hideMapHint, 6000);
       const mq = window.matchMedia("(prefers-color-scheme: dark)");
       if (mq.addEventListener) mq.addEventListener("change", applyTheme);
