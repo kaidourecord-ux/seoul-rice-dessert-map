@@ -27,6 +27,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap" />
+  <link rel="preload" as="image" href="./assets/splash-rice-portrait.webp" type="image/webp" media="(max-aspect-ratio: 3/4)" />
+  <link rel="preload" as="image" href="./assets/splash-rice-wide.webp" type="image/webp" media="(min-aspect-ratio: 3/4)" />
   <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
   <link rel="stylesheet" href="./vendor/leaflet/markercluster/MarkerCluster.css" />
   <style>
@@ -1542,11 +1544,257 @@
     @media (min-width: 860px) {
       :root .install-bar.show { display: none; }
     }
+
+    /* ================= 2026-12-11: 스플래시(1번 사진) · 상단 포토 배너(3번 사진) ================= */
+
+    /* 첫 진입 스플래시 — 사진이 화면을 꽉 채우고, 아래에 제목만 은은하게 얹습니다. */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      overflow: hidden;
+      background: #1b1510;
+      opacity: 1;
+      transition: opacity 520ms ease;
+    }
+    .splash.is-hide { opacity: 0; }
+    .splash.is-gone { display: none; }
+    .splash picture,
+    .splash .splash-photo {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .splash .splash-photo {
+      object-fit: cover;
+      object-position: center 44%;
+      animation: splashIn 6200ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    }
+    @keyframes splashIn {
+      from { transform: scale(1.07); }
+      to { transform: scale(1); }
+    }
+    .splash .splash-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg,
+        rgba(24, 18, 12, 0.55) 0%,
+        rgba(24, 18, 12, 0.14) 20%,
+        rgba(24, 18, 12, 0) 36%,
+        rgba(24, 18, 12, 0.26) 58%,
+        rgba(24, 18, 12, 0.7) 82%,
+        rgba(24, 18, 12, 0.92) 100%);
+    }
+    .splash .splash-copy {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(56px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      padding: 0 26px;
+      text-align: center;
+      color: #fdf6e8;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 520ms ease, transform 620ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+    .splash .splash-copy.is-ready { opacity: 1; transform: none; }
+    .splash .splash-eyebrow {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      color: rgba(255, 246, 232, 0.74);
+    }
+    .splash .splash-title {
+      margin: 0;
+      font-family: var(--app-title);
+      font-weight: 700;
+      font-size: clamp(23px, 7.2vw, 32px);
+      line-height: 1.34;
+      letter-spacing: -0.01em;
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+    }
+    .splash .splash-rule {
+      width: 34px;
+      height: 1px;
+      background: rgba(255, 246, 232, 0.45);
+    }
+    .splash .splash-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: rgba(255, 246, 232, 0.84);
+    }
+    .splash .splash-tap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: rgba(255, 246, 232, 0.48);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .splash { transition-duration: 120ms; }
+      .splash .splash-photo { animation: none; }
+    }
+    @media (min-width: 860px) {
+      .splash .splash-scrim {
+        background: linear-gradient(180deg,
+          rgba(24, 18, 12, 0.55) 0%,
+          rgba(24, 18, 12, 0.14) 20%,
+          rgba(24, 18, 12, 0) 36%,
+          rgba(24, 18, 12, 0.38) 60%,
+          rgba(24, 18, 12, 0.82) 84%,
+          rgba(24, 18, 12, 0.95) 100%);
+      }
+      .splash .splash-copy { bottom: calc(72px + env(safe-area-inset-bottom)); gap: 11px; }
+      .splash .splash-eyebrow { font-size: 12px; }
+      .splash .splash-title { font-size: 38px; }
+      .splash .splash-sub { font-size: 14px; }
+      .splash .splash-tap { font-size: 11.5px; bottom: calc(26px + env(safe-area-inset-bottom)); }
+    }
+    html.splash-lock,
+    html.splash-lock body { overflow: hidden; }
+
+    /* 상단 포토 배너 — 3번 사진을 헤더 배경으로 얇게 깔고, 글자는 어두운 그라데이션 위에 */
+    header.hero-banner {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 13px 15px 12px;
+      margin-bottom: 10px;
+      background-color: #2e241b;
+      background-image: url("./assets/banner-rice.jpg");
+      background-image: image-set(
+        url("./assets/banner-rice.webp") type("image/webp"),
+        url("./assets/banner-rice.jpg") type("image/jpeg"));
+      background-size: cover;
+      background-position: center 56%;
+      background-repeat: no-repeat;
+      box-shadow: var(--shadow);
+    }
+    header.hero-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(100deg,
+          rgba(26, 20, 14, 0.8) 0%,
+          rgba(26, 20, 14, 0.6) 40%,
+          rgba(26, 20, 14, 0.3) 74%,
+          rgba(26, 20, 14, 0.18) 100%),
+        linear-gradient(180deg,
+          rgba(26, 20, 14, 0.16) 0%,
+          rgba(26, 20, 14, 0.26) 100%);
+    }
+    header.hero-banner > * { position: relative; z-index: 1; }
+    header.hero-banner .title-area h1 {
+      color: #fdf6e8;
+      text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
+    }
+    header.hero-banner .title-area p { color: rgba(253, 246, 232, 0.82); }
+    header.hero-banner .title-area p b { color: #f4d9a6; }
+    header.hero-banner .theme-btn {
+      background: rgba(28, 22, 16, 0.42);
+      border-color: rgba(255, 255, 255, 0.34);
+      color: #fdf6e8;
+      box-shadow: none;
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+    header.hero-banner .theme-btn:active { background: rgba(28, 22, 16, 0.62); }
+    header.hero-banner .theme-btn:hover { color: #fff; }
+    header.hero-banner .btn-report { box-shadow: 0 6px 18px rgba(18, 13, 9, 0.42); }
+    @media (min-width: 860px) {
+      header.hero-banner { min-height: 132px; padding: 18px 22px; }
+      header.hero-banner .title-area h1 { font-size: 24px; }
+      header.hero-banner .title-area p { font-size: 13px; }
+    }
   </style>
 </head>
 <body>
+  <!-- 첫 진입 스플래시 — 1번 사진(햇살 구움과자). 1.5초 뒤 부드럽게 사라지고, 탭하면 바로 닫힙니다. -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <picture>
+      <source media="(max-aspect-ratio: 3/4)" srcset="./assets/splash-rice-portrait.webp" type="image/webp" />
+      <source media="(max-aspect-ratio: 3/4)" srcset="./assets/splash-rice-portrait.jpg" type="image/jpeg" />
+      <source srcset="./assets/splash-rice-wide.webp" type="image/webp" />
+      <img class="splash-photo" src="./assets/splash-rice-wide.jpg" alt="" decoding="async" fetchpriority="high" />
+    </picture>
+    <div class="splash-scrim"></div>
+    <div class="splash-copy">
+      <span class="splash-eyebrow">쌀로 구운 디저트</span>
+      <p class="splash-title">글루텐프리 쌀디저트 지도</p>
+      <span class="splash-rule"></span>
+      <span class="splash-sub">전국 가게를 지도에서 한눈에</span>
+    </div>
+    <div class="splash-tap">탭하면 바로 열려요</div>
+  </div>
+  <script>
+    /* 스플래시: 새로 열 때(첫 방문·새로고침)는 늘 잠깐 보여 주고, 뒤로가기·앞으로가기에서는 막지 않습니다. */
+    (function () {
+      var el = document.getElementById("splash");
+      if (!el) return;
+      var doc = document.documentElement;
+      var type = "navigate";
+      try {
+        var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+        if (nav && nav.type) type = nav.type;
+      } catch (e) {}
+      if (type === "back_forward") { el.parentNode.removeChild(el); return; }
+      doc.classList.add("splash-lock");
+      /* 제목은 고운바탕 서체가 준비된 뒤에 은은하게 떠오르게 합니다(기본 서체로 먼저 반짝이는 것 방지). */
+      var copy = el.querySelector(".splash-copy");
+      (function () {
+        var done = false;
+        var show = function () {
+          if (done) return;
+          done = true;
+          if (copy) copy.classList.add("is-ready");
+        };
+        var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : null;
+        if (!fonts) { show(); return; }
+        fonts.then(show);
+        setTimeout(show, 480);
+      })();
+      var closed = false;
+      function close(instant) {
+        if (closed) return;
+        closed = true;
+        doc.classList.remove("splash-lock");
+        if (instant) { if (el.parentNode) el.parentNode.removeChild(el); return; }
+        el.classList.add("is-hide");
+        var gone = function () {
+          el.classList.add("is-gone");
+          if (el.parentNode) el.parentNode.removeChild(el);
+        };
+        el.addEventListener("transitionend", function (e) {
+          if (e.target === el && e.propertyName === "opacity") gone();
+        }, { once: true });
+        setTimeout(gone, 900);
+      }
+      setTimeout(function () { close(false); }, 1500);
+      el.addEventListener("click", function () { close(true); });
+      el.addEventListener("touchstart", function () {}, { passive: true });
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" || e.key === "Enter" || e.key === " ") close(true);
+      });
+      window.addEventListener("pageshow", function (e) { if (e.persisted) close(true); });
+    })();
+  </script>
   <main class="wrap">
-    <header>
+    <header class="hero-banner">
       <div class="title-area">
         <h1>🌾 전국 글루텐프리 쌀디저트 지도</h1>
         <p>밀가루 없이 쌀로 만든 전국 디저트 스팟 <b id="totalCount">—</b>곳</p>

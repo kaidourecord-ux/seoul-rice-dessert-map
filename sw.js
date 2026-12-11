@@ -4,7 +4,7 @@
      (앱을 열 때마다 최신 가게 목록이 자동 반영됩니다)
    - 그 밖의 정적 파일: 캐시 우선
    - 옵션을 바꿨을 때는 CACHE 이름의 버전을 올려 주세요. */
-const CACHE = "rice-map-v20";
+const CACHE = "rice-map-v21";
 const SHELL = [
   "./",
   "./index.html",
@@ -14,6 +14,12 @@ const SHELL = [
   "./icon-512-maskable.png?v=20261211",
   "./favicon.png?v=20261211",
   "./apple-touch-icon.png?v=20261211",
+  "./assets/splash-rice-portrait.webp",
+  "./assets/splash-rice-portrait.jpg",
+  "./assets/splash-rice-wide.webp",
+  "./assets/splash-rice-wide.jpg",
+  "./assets/banner-rice.webp",
+  "./assets/banner-rice.jpg",
   "./vendor/leaflet/leaflet.css",
   "./vendor/leaflet/leaflet.js",
   "./vendor/leaflet/markercluster/leaflet.markercluster.js",
